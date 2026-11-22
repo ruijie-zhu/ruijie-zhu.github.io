@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPT-4 Scaling Ladder</title>
+<meta name="description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
+<link rel="canonical" href="https://ridgerzhu.com/gpt4-scaling-ladder/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ridgerzhu.com/gpt4-scaling-ladder/">
+<meta property="og:title" content="We found the real training FLOPs of GPT-4">
+<meta property="og:description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
+<meta property="og:image" content="https://ridgerzhu.com/gpt4-scaling-ladder/shots/og.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Chrome view-source of the GPT-4 chart notebook, with GPT-4&#x27;s raw compute value highlighted on line 207.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="We found the real training FLOPs of GPT-4">
+<meta name="twitter:description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
+<meta name="twitter:image" content="https://ridgerzhu.com/gpt4-scaling-ladder/shots/og.jpg">
+<meta name="twitter:image:alt" content="Chrome view-source of the GPT-4 chart notebook, with GPT-4&#x27;s raw compute value highlighted on line 207.">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a measured lab notebook. One wide instrument chart, then the proof table, then an evidence ledger. */
+:root {
+  --bg: #f5f8fb; --panel: #ffffff; --fg: #101c2b; --muted: #526072; --rule: #d5dee8;
+  --series-1: #2a78d6; --series-2: #eb6834;
+  --good: #087a35; --warn: #946200; --bad: #c23433;
+  --display: "Space Grotesk", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1620; --panel: #161f2b; --fg: #e8eef5; --muted: #9fb0c2; --rule: #2b3847;
+    --series-1: #3987e5; --series-2: #d95926;
+    --good: #4cc27a; --warn: #e0ad3f; --bad: #ef7b7a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1620; --panel: #161f2b; --fg: #e8eef5; --muted: #9fb0c2; --rule: #2b3847;
+  --series-1: #3987e5; --series-2: #d95926;
+  --good: #4cc27a; --warn: #e0ad3f; --bad: #ef7b7a; color-scheme: dark;
+}
+html[data-lang="zh"] .en { display: none !important; }
+html:not([data-lang="zh"]) .zh { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 1040px; margin: 0 auto; display: grid; gap: 56px; }
+.page > * { min-width: 0; }
+a { color: var(--series-1); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; color: var(--muted); }
+.lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.lang button { font: 500 13px var(--body); padding: 5px 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; max-width: 27ch; }
+html[data-lang="zh"] h1 { letter-spacing: 0; line-height: 1.2; }
+h2 { font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.2; font-weight: 600; }
+.lede { font-size: clamp(1.05rem, 1.7vw, 1.2rem); max-width: 62ch; margin: 20px 0 0; color: var(--muted); }
+.origin { font-size: 1rem; line-height: 1.55; max-width: 72ch; margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.stat b { display: block; font-family: var(--mono); font-weight: 500; font-size: clamp(1.3rem, 2.5vw, 1.75rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 6px; }
+section { display: grid; gap: 16px; }
+section > * { min-width: 0; }
+.intro { max-width: 68ch; margin: 0; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 7px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.line { width: 22px; height: 2px; background: var(--series-1); }
+#chart { position: relative; width: 100%; }
+#chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+#tip { position: absolute; pointer-events: none; z-index: 3; width: 236px; background: var(--fg); color: var(--bg); border-radius: 6px; padding: 9px 11px; font-size: 12.5px; line-height: 1.5; }
+#tip strong { display: block; font-family: var(--mono); font-weight: 500; margin-bottom: 2px; }
+#tip div { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11.5px; }
+.note { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 78ch; }
+.formula { font-family: var(--mono); font-size: clamp(1rem, 2.5vw, 1.45rem); padding: 20px 18px; overflow-x: auto; white-space: nowrap; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+.formula em { font-style: normal; color: var(--series-1); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: right; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child { text-align: left; }
+.check { font-size: 14px; font-weight: 500; color: var(--good); margin: 0 0 10px; }
+.ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.tier { display: grid; align-content: start; gap: 16px; min-width: 0; }
+.tier h3 { margin: 0; font: 600 14px var(--body); display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 2px solid currentColor; }
+.tier.good h3 { color: var(--good); } .tier.warn h3 { color: var(--warn); } .tier.bad h3 { color: var(--bad); }
+.item b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.item p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.sources { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; font-size: 14.5px; }
+footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13px; color: var(--muted); }
+.shot { margin: 0; min-width: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); box-shadow: 0 14px 34px rgba(16, 28, 43, .14); }
+.hero-shot { margin-top: 32px; }
+.steps { display: grid; gap: 44px; }
+.step { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: 28px; align-items: start; }
+.step-copy { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.step-no { font-family: var(--mono); font-size: 12.5px; color: var(--series-1); }
+.step h3 { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; font-weight: 600; margin: 0; text-wrap: balance; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.step code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; color: var(--fg); }
+.cmp { display: grid; gap: 11px; }
+.cmp-row { display: grid; grid-template-columns: 196px minmax(0, 1fr) 112px; gap: 14px; align-items: center; }
+.cmp-name { min-width: 0; }
+.cmp-name b { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.cmp-name span { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.track { position: relative; height: 22px; min-width: 0; }
+.track::after { content: ""; position: absolute; left: 61.76%; top: -7px; bottom: -7px; border-left: 1px dashed var(--series-2); }
+.bar { position: absolute; top: 4px; height: 14px; left: 0; border-radius: 0 4px 4px 0; background: var(--series-1); }
+.bar.gpt { background: var(--series-2); }
+.bar.est { background: repeating-linear-gradient(135deg, var(--series-1) 0 3px, transparent 3px 6px); border: 1px solid var(--series-1); }
+.bar.range { border-radius: 4px; }
+.cmp-val { font-family: var(--mono); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.cmp-val small { display: block; font-size: 11.5px; color: var(--muted); }
+.ticks { position: relative; height: 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+@media (max-width: 820px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 12px; }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .cmp-row { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; }
+  .cmp-row .track { grid-column: 1 / -1; grid-row: 2; }
+  .cmp-axis > :first-child, .cmp-axis > :last-child { display: none; }
+  .cmp-axis { grid-template-columns: minmax(0, 1fr); }
+  .cmp-axis .ticks { grid-column: 1; grid-row: 1; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="topbar">
+      <div class="eyebrow"><span class="en">Independent analysis of public chart data</span><span class="zh">基于公开图表数据的独立分析</span></div>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="btn-en" type="button" aria-pressed="true">EN</button>
+        <button id="btn-zh" type="button" aria-pressed="false">中文</button>
+      </div>
+    </div>
+    <p class="origin en">We were checking <a href="https://x.com/wenhaocha1/status/2124558946866245781" target="_blank" rel="noopener">Wenhao Chai's estimate</a> that GPT-4's scaling law has an irreducible loss of about 0.706. OpenAI's chart source answers it: the plotted fit uses E = 0.71 nats per token. The same source also contains GPT-4's training compute.</p>
+    <p class="origin zh">我们在核对 <a href="https://x.com/wenhaocha1/status/2124558946866245781" target="_blank" rel="noopener">Wenhao Chai 的估计</a>：GPT-4 scaling law 的不可约损失约为 0.706。OpenAI 的图表源码给出了答案：图中拟合曲线使用的 E 是 0.71 nats/token。同一份源码里还有 GPT-4 的训练算力。</p>
+    <h1><span class="en">We found the real training FLOPs of GPT-4, which is actually released by OpenAI.</span><span class="zh">我们找到了 GPT-4 真实的训练 FLOPs，而且它其实是 OpenAI 自己公开的。</span></h1>
+    <p class="lede en">GPT-4's training compute is 1.235 × 10²⁵ FLOP. The value sits in the public source of the scaling chart on OpenAI's GPT-4 page, next to the nine smaller models OpenAI used to predict GPT-4's loss. The source has no unit label. We read it as PF-days, the unit in which all nine smaller models decode exactly.</p>
+    <p class="lede zh">GPT-4 的训练算力是 1.235 × 10²⁵ FLOP。这个数值就在 OpenAI GPT-4 页面 scaling 图的公开源码里，旁边是 OpenAI 用来预测 GPT-4 loss 的 9 个小模型。源码没有标注单位，我们按 PF-days 解读，因为在这个单位下 9 个小模型都能被精确解码。</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-rungs">9 / 9</b><span class="en">smaller models fit one exact formula</span><span class="zh">个小模型符合同一精确公式</span></div>
+      <div class="stat"><b>142,969</b><span class="en">GPT-4 compute in the chart source, most likely PF-days</span><span class="zh">图表源码中的 GPT-4 算力，单位很可能是 PF-days</span></div>
+      <div class="stat"><b>1.24 × 10²⁵</b><span class="en">FLOP implied for GPT-4 under the PF-day reading</span><span class="zh">按 PF-days 解读时对应的 GPT-4 FLOP</span></div>
+      <div class="stat"><b>14,160×</b><span class="en">compute gap from the largest smaller model to GPT-4</span><span class="zh">最大小模型到 GPT-4 的算力差距</span></div>
+    </div>
+    <figure class="shot hero-shot"><img src="shots/x-header.png" width="3200" height="1800" alt="Chrome view-source of the GPT-4 chart notebook. Line 207 holds the raw compute array, ending in GPT-4's value, 142968.5562703175."></figure>
+  </header>
+
+  <section aria-labelledby="ladder-h">
+    <h2 id="ladder-h"><span class="en">Nine rungs, then one long extrapolation</span><span class="zh">九级阶梯，然后是一次超长外推</span></h2>
+    <div class="panel">
+      <div class="legend">
+        <span><i class="dot" style="background:var(--series-1)"></i><span class="en">Smaller models</span><span class="zh">小模型</span></span>
+        <span><i class="dot" style="background:var(--series-2)"></i>GPT-4</span>
+        <span><i class="line"></i><span class="en">Fit to smaller models (dashed past the last rung)</span><span class="zh">小模型拟合（最后一级之后为虚线）</span></span>
+      </div>
+      <div id="chart"><div id="tip" hidden></div></div>
+      <p class="note en">The curve is L(C) = 0.802 · C<sup>−0.122</sup> + 0.71, with C in PF-days and L in nats per token. The constant 0.71 is the irreducible loss E, recovered directly from all 1,000 plotted curve points. At GPT-4's compute it predicts 0.898. GPT-4 measured 0.872.</p>
+      <p class="note zh">曲线为 L(C) = 0.802 · C<sup>−0.122</sup> + 0.71，其中 C 的单位是 PF-days，L 的单位是 nats/token。常数 0.71 就是不可约损失 E，由图中全部 1,000 个曲线点直接反解得到。在 GPT-4 的算力处，预测值为 0.898，实测值为 0.872。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="found-h">
+    <h2 id="found-h"><span class="en">How we found it</span><span class="zh">我们是怎么找到的</span></h2>
+    <div class="steps">
+      <article class="step">
+        <div class="step-copy">
+          <div class="step-no"><span class="en">Step 1</span><span class="zh">第 1 步</span></div>
+          <h3><span class="en">Start from OpenAI's own chart</span><span class="zh">从 OpenAI 自己的图开始</span></h3>
+          <p class="en">The GPT-4 page plots loss against compute for ten models. The x-axis is normalized so GPT-4 sits at 1, which hides the absolute compute.</p>
+          <p class="zh">GPT-4 页面画出了 10 个模型的 loss 与算力。横轴做了归一化，GPT-4 被放在 1，所以看不到绝对算力。</p>
+        </div>
+        <figure class="shot"><img src="shots/step1-chart.png" width="1770" height="1080" loading="lazy" alt="OpenAI's GPT-4 page showing the codebase next word prediction chart with a normalized compute axis."></figure>
+      </article>
+      <article class="step">
+        <div class="step-copy">
+          <div class="step-no"><span class="en">Step 2</span><span class="zh">第 2 步</span></div>
+          <h3><span class="en">Find the notebooks behind the charts</span><span class="zh">找到图表背后的 notebook</span></h3>
+          <p class="en">The page HTML names eight Observable notebooks. <code>ee52c8c90aa8010a</code> draws the loss chart.</p>
+          <p class="zh">页面 HTML 里写着 8 个 Observable notebook 的 ID，其中 <code>ee52c8c90aa8010a</code> 负责绘制这张 loss 图。</p>
+        </div>
+        <figure class="shot"><img src="shots/step2-notebooks.png" width="1770" height="1080" loading="lazy" alt="Chrome DevTools console on the GPT-4 page listing eight Observable notebook IDs."></figure>
+      </article>
+      <article class="step">
+        <div class="step-copy">
+          <div class="step-no"><span class="en">Step 3</span><span class="zh">第 3 步</span></div>
+          <h3><span class="en">Read the compiled source</span><span class="zh">读取编译后的源码</span></h3>
+          <p class="en">Line 207 holds the raw compute array. Line 219 divides every value by the last one. The normalization runs in your browser, so the original values ship with the page.</p>
+          <p class="zh">第 207 行是原始算力数组，第 219 行把每个值除以最后一个值。归一化发生在浏览器里，所以原始数值会随页面一起下发。</p>
+        </div>
+        <figure class="shot"><img src="shots/step3-source.png" width="1770" height="1080" loading="lazy" alt="Chrome view-source showing the computes array on line 207 and the normalization function on line 219."></figure>
+      </article>
+      <article class="step">
+        <div class="step-copy">
+          <div class="step-no"><span class="en">Step 4</span><span class="zh">第 4 步</span></div>
+          <h3><span class="en">Decode the numbers</span><span class="zh">解码这些数字</span></h3>
+          <p class="en">One PF-day is 8.64 × 10¹⁹ FLOP. In that unit, all nine smaller models reduce to one integer formula. The last console line checks each value bit for bit and returns nine <code>true</code>.</p>
+          <p class="zh">1 PF-day 等于 8.64 × 10¹⁹ FLOP。在这个单位下，9 个小模型都能化成同一个整数公式。控制台最后一行逐位比较每个数值，返回 9 个 <code>true</code>。</p>
+        </div>
+        <figure class="shot"><img src="shots/step4-decode.png" width="1770" height="1080" loading="lazy" alt="Chrome DevTools console decoding the array, showing GPT-4 at 1.2352483261755431e+25 and nine true results."></figure>
+      </article>
+    </div>
+    <p class="note en">Screenshots are Chrome captures of the live pages on November 22, 2026. The window frame and orange marker were added.</p>
+    <p class="note zh">截图来自 2026 年 11 月 22 日 Chrome 中的线上页面。窗口外框和橙色标记为后期添加。</p>
+  </section>
+
+  <section aria-labelledby="formula-h">
+    <h2 id="formula-h"><span class="en">One formula reproduces every rung</span><span class="zh">一个公式还原每一级</span></h2>
+    <p class="intro en">Multiply each chart value by 8.64 × 10¹⁹ FLOP per PF-day and the result factors the same way. For each value, exactly one rung k between 1 and 400 fits. A random value would match a given rung with probability below 1 in 100 million.</p>
+    <p class="intro zh">把每个图表数值乘以 8.64 × 10¹⁹ FLOP/PF-day，结果都有相同的因数结构。对每个数值扫描 k = 1 到 400，都只有一个 k 符合。随机数值命中某一级的概率低于一亿分之一。</p>
+    <div class="formula" aria-label="C of k equals 36864 times k squared times 147 k plus 1, times 4097, times n k">C(k) = 36864 · <em>k²</em> · (147<em>k</em> + 1) · 4097 · <em>n<sub>k</sub></em></div>
+    <div class="panel">
+      <p class="check" id="check-line"></p>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th><span class="en">Rung k</span><span class="zh">阶梯 k</span></th>
+            <th><span class="en">Chart value (PF-days)</span><span class="zh">图表数值（PF-days）</span></th>
+            <th><span class="en">Decoded FLOP</span><span class="zh">还原 FLOP</span></th>
+            <th>147k + 1</th>
+            <th>n<sub>k</sub></th>
+            <th><span class="en">Float error (ULP)</span><span class="zh">浮点误差（ULP）</span></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note en">The table is recomputed in your browser with exact integer arithmetic. An error below 0.5 ULP means the decoded integer rounds to the published 64-bit value.</p>
+      <p class="note zh">此表由浏览器用精确整数运算实时复算。误差小于 0.5 ULP 表示还原出的整数会舍入回公开的 64 位浮点值。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="open-h">
+    <h2 id="open-h"><span class="en">How open models compare</span><span class="zh">和开源模型对比</span></h2>
+    <p class="intro en">Using 6 × active parameters × pre-training tokens, no open model with a disclosed token count has reached GPT-4's compute. DeepSeek-V4-Pro preview is closest, at 79%.</p>
+    <p class="intro zh">按 6 × 激活参数 × 预训练 token 计算，在公开 token 数的开源模型中，还没有一个达到 GPT-4 的算力。最接近的是 DeepSeek-V4-Pro 预览版，为 GPT-4 的 79%。</p>
+    <div class="panel" id="open-panel">
+      <div class="legend">
+        <span><i class="dot" style="background:var(--series-2)"></i>GPT-4</span>
+        <span><i class="dot" style="background:var(--series-1)"></i><span class="en">Disclosed inputs</span><span class="zh">公开数据</span></span>
+        <span><i class="dot" style="background:repeating-linear-gradient(135deg,var(--series-1) 0 2px,transparent 2px 4px);border:1px solid var(--series-1)"></i><span class="en">Estimate or scenario</span><span class="zh">估算或情景</span></span>
+      </div>
+      <div class="cmp">
+        <div class="cmp-row"><div class="cmp-name"><b>GPT-4</b><span>OpenAI chart value</span></div><div class="track"><div class="bar gpt" style="width:61.76%"></div></div><div class="cmp-val">1.235e25<small>100%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>DeepSeek-V4-Pro preview</b><span>49B × 33T</span></div><div class="track"><div class="bar" style="width:48.51%"></div></div><div class="cmp-val">9.70e24<small>79%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>GLM-5</b><span>40B × 27T</span></div><div class="track"><div class="bar" style="width:32.4%"></div></div><div class="cmp-val">6.48e24<small>52%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>Kimi K2.5</b><span>32B × ~30.5T</span></div><div class="track"><div class="bar est" style="width:29.28%"></div></div><div class="cmp-val">~5.86e24<small>47%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>GLM-4.5</b><span>32B × 22T</span></div><div class="track"><div class="bar" style="width:21.12%"></div></div><div class="cmp-val">4.22e24<small>34%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>DeepSeek-V3</b><span>37B × 14.8T</span></div><div class="track"><div class="bar" style="width:16.43%"></div></div><div class="cmp-val">3.29e24<small>27%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>Kimi K2</b><span>32B × 15.5T</span></div><div class="track"><div class="bar" style="width:14.88%"></div></div><div class="cmp-val">2.98e24<small>24%</small></div></div>
+        <div class="cmp-row"><div class="cmp-name"><b>Kimi K3</b><span class="en">104B × 15–30T assumed</span><span class="zh">104B × 假设 15–30T</span></div><div class="track"><div class="bar est range" style="left:46.8%;width:46.8%"></div></div><div class="cmp-val">0.94–1.87e25<small>76–152%</small></div></div>
+        <div class="cmp-row cmp-axis"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:25%">0.5e25</span><span style="left:50%">1.0e25</span><span style="left:75%">1.5e25</span><span style="left:100%">2.0e25</span></div><div></div></div>
+      </div>
+      <p class="note en">Open-model values count pre-training only and come from each technical report. GPT-4's value comes from OpenAI's chart and may use different accounting. Including mid-training, GLM-4.5 is 4.42e24 and GLM-5 is 6.84e24. Kimi K2.5 adds its reported 15T of continued training to K2's 15.5T, so it is an estimate. Kimi K3 has not disclosed its token count, so its bar is a scenario.</p>
+      <p class="note zh">开源模型只统计预训练，数据来自各自技术报告。GPT-4 的数值来自 OpenAI 图表，统计口径可能不同。若计入 mid-training，GLM-4.5 为 4.42e24，GLM-5 为 6.84e24。Kimi K2.5 是把 K2 的 15.5T 与报告中约 15T 的续训相加，属于估算。Kimi K3 未公开 token 数，其条形仅为情景假设。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="ledger-h">
+    <h2 id="ledger-h"><span class="en">What the data does and does not show</span><span class="zh">数据能说明什么，不能说明什么</span></h2>
+    <div class="ledger">
+      <div class="tier good">
+        <h3><span aria-hidden="true">✓</span><span class="en">Verified from source</span><span class="zh">源码可验证</span></h3>
+        <div class="item"><b class="en">Raw compute values are public</b><b class="zh">原始算力值是公开的</b><p class="en">Two chart notebooks carry the same GPT-4 value, 142968.5562703175. The browser divides by it to draw the normalized axis.</p><p class="zh">两个图表 notebook 含有相同的 GPT-4 数值 142968.5562703175，浏览器用它做横轴归一化。</p></div>
+        <div class="item"><b class="en">Nine models share one formula</b><b class="zh">9 个模型共享一个公式</b><p class="en">Each value matches exactly one rung. Among the integer forms tested, only 147k + 1 fits all nine.</p><p class="zh">每个数值只匹配一级。在测试的整数形式中，只有 147k + 1 同时符合全部 9 个数值。</p></div>
+        <div class="item"><b class="en">The loss fit is recoverable</b><b class="zh">Loss 拟合式可还原</b><p class="en">Three rounded constants reproduce the plotted curve to machine precision.</p><p class="zh">三个舍入常数即可把图中曲线还原到机器精度。</p></div>
+      </div>
+      <div class="tier warn">
+        <h3><span aria-hidden="true">~</span><span class="en">Strong inference</span><span class="zh">较强推断</span></h3>
+        <div class="item"><b class="en">The unit is PF-days</b><b class="zh">单位是 PF-days</b><p class="en">The source has no unit label. PF-days produce the exact structure and round fit constants. Larger units also divide cleanly but imply an implausible 10²⁷ to 10²⁸ FLOP.</p><p class="zh">源码没有单位标签。PF-days 能给出精确结构和整齐的拟合常数。更大的单位也能整除，但会推出 10²⁷ 到 10²⁸ FLOP，不合理。</p></div>
+        <div class="item"><b class="en">GPT-4 is about 1.24 × 10²⁵ FLOP in this accounting</b><b class="zh">按此口径，GPT-4 约为 1.24 × 10²⁵ FLOP</b><p class="en">This is the chart's compute value. Epoch AI's hardware-based estimate is about 2.1 × 10²⁵, and the two may count different things.</p><p class="zh">这是图表记录的算力值。Epoch AI 基于硬件的估算约为 2.1 × 10²⁵，两者统计的可能不是同一口径。</p></div>
+        <div class="item"><b class="en">4097 is 4096 tokens plus one</b><b class="zh">4097 是 4096 个 token 加 1</b><p class="en">This fits a standard autoregressive data loader, but the source does not state it.</p><p class="zh">这符合标准自回归数据加载方式，但源码没有明说。</p></div>
+      </div>
+      <div class="tier bad">
+        <h3><span aria-hidden="true">×</span><span class="en">Not supported</span><span class="zh">证据不支持</span></h3>
+        <div class="item"><b class="en">k is the layer count</b><b class="zh">k 就是层数</b><p class="en">k is a scale index. The formula shows how compute grows with k and leaves open what k counts inside the network.</p><p class="zh">k 是规模索引。公式给出算力随 k 的增长，但没有说明 k 对应网络里的什么。</p></div>
+        <div class="item"><b class="en">GPT-4's architecture can be recovered</b><b class="zh">可以还原 GPT-4 架构</b><p class="en">GPT-4's value does not fit this formula at k = 120, and the same polynomial admits many architectures.</p><p class="zh">GPT-4 的数值在 k = 120 时不符合该公式，同一多项式也对应多种架构。</p></div>
+        <div class="item"><b class="en">Tokens per parameter is known</b><b class="zh">已知 token/参数比</b><p class="en">Only the product of parameters and tokens is constrained. The ~60 figure assumes C = 6ND with one pass.</p><p class="zh">数据只约束参数量与 token 数的乘积。约 60 这个数字依赖 C = 6ND 且只训练一遍的假设。</p></div>
+        <div class="item"><b class="en">HumanEval models decode the same way</b><b class="zh">HumanEval 模型也能同样解码</b><p class="en">Their five compute values fit this formula at no k from 1 to 200.</p><p class="zh">它们的 5 个算力值在 k = 1 到 200 内都不符合该公式。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="arch-h">
+    <h2 id="arch-h"><span class="en">One polynomial, many possible networks</span><span class="zh">同一多项式，多种可能网络</span></h2>
+    <p class="intro en">If C = 6ND, the parameter count is N(k) = 6144 k² (147k + 1). Each row below produces that exact N at every rung. These are arithmetic examples and none is a claim about GPT-4.</p>
+    <p class="intro zh">如果 C = 6ND，参数量为 N(k) = 6144 k² (147k + 1)。下面每一行在每一级都能得到完全相同的 N。这些只是算术示例，并不代表 GPT-4 的真实结构。</p>
+    <div class="panel scroll">
+      <table>
+        <thead><tr>
+          <th><span class="en">Width d</span><span class="zh">宽度 d</span></th>
+          <th><span class="en">Blocks n</span><span class="zh">块数 n</span></th>
+          <th><span class="en">Weights per block</span><span class="zh">每块权重</span></th>
+          <th><span class="en">Added once</span><span class="zh">额外一次项</span></th>
+          <th><span class="en">Rungs matched</span><span class="zh">匹配阶梯</span></th>
+        </tr></thead>
+        <tbody id="arch"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="src-h">
+    <h2 id="src-h"><span class="en">Check it yourself</span><span class="zh">自行核验</span></h2>
+    <ul class="sources">
+      <li><a href="https://openai.com/index/gpt-4-research/" target="_blank" rel="noopener">GPT-4 research page</a></li>
+      <li><a href="https://observablehq.com/d/ee52c8c90aa8010a" target="_blank" rel="noopener"><span class="en">Codebase loss chart notebook</span><span class="zh">Codebase loss 图表 notebook</span></a></li>
+      <li><a href="https://observablehq.com/d/a915a3aee4c87ed8" target="_blank" rel="noopener"><span class="en">HumanEval capability chart notebook</span><span class="zh">HumanEval 能力预测图表 notebook</span></a></li>
+      <li><a href="https://arxiv.org/abs/2303.08774" target="_blank" rel="noopener">GPT-4 Technical Report</a></li>
+      <li><a href="https://epoch.ai/data-insights/models-over-1e25-flop" target="_blank" rel="noopener"><span class="en">Epoch AI training compute data</span><span class="zh">Epoch AI 训练算力数据</span></a></li>
+      <li><span class="en">Open-model reports:</span><span class="zh">开源模型报告：</span> <a href="https://arxiv.org/abs/2412.19437v2" target="_blank" rel="noopener">DeepSeek-V3</a>, <a href="https://arxiv.org/abs/2606.19348v1" target="_blank" rel="noopener">DeepSeek-V4</a>, <a href="https://arxiv.org/abs/2507.20534v2" target="_blank" rel="noopener">Kimi K2</a>, <a href="https://arxiv.org/abs/2602.02276v1" target="_blank" rel="noopener">Kimi K2.5</a>, <a href="https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf" target="_blank" rel="noopener">Kimi K3</a>, <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5</a>, <a href="https://arxiv.org/abs/2602.15763v2" target="_blank" rel="noopener">GLM-5</a></li>
+    </ul>
+  </section>
+
+  <footer><span class="en">Independent analysis of publicly served data. Not affiliated with or endorsed by OpenAI. Values marked as inference are not confirmed by OpenAI.</span><span class="zh">基于公开可访问数据的独立分析，与 OpenAI 无关联，也未获其认可。标为推断的内容未经 OpenAI 确认。</span></footer>
+</main>
+
+<script>
+(function () {
+  var U = 86400n * 1000000000000000n;
+  var RUNGS = [
+    [1, 0.00001210926887936, 46806n, 5.64100699],
+    [2, 0.00030092360553813334, 145888n, 4.15965159],
+    [3, 0.00276503596941312, 397632n, 3.44122669],
+    [4, 0.014565066410796374, 884143n, 2.97080662],
+    [5, 0.054218452861610665, 1685678n, 2.66679817],
+    [6, 0.16006453247788033, 2880562n, 2.47090631],
+    [8, 0.8909554950135535, 6766201n, 2.20039883],
+    [10, 3.3869790657402454, 13171801n, 2.01694325],
+    [12, 10.096888899373363, 22726141n, 1.89800792]
+  ].map(function (r) { return { k: r[0], x: r[1], ns: r[2], loss: r[3] * Math.LN2, F: flop(r[0], r[2]) }; });
+  var GPT4 = { x: 142968.5562703175, loss: 1.25795041 * Math.LN2 };
+  var ARCH = [
+    ["48k", "8k", "49d² + 16d", "–", 48n, 8n, 49n, 16n, 0n],
+    ["24k", "32k", "49d² + 8d", "–", 24n, 32n, 49n, 8n, 0n],
+    ["96k", "2k", "49d² + 32d", "–", 96n, 2n, 49n, 32n, 0n],
+    ["32k", "18k", "49d²", "6d²", 32n, 18n, 49n, 0n, 6n],
+    ["16k", "98k", "36d²", "24d²", 16n, 98n, 36n, 0n, 24n]
+  ];
+  var TEXT = {
+    en: { x: "Training compute (PF-days, log scale)", y: "Loss (nats per token)", gap: "14,160× more compute", compute: "Compute", flop: "FLOP", loss: "Loss", fit: "Fit predicted", implied: "≈1.235e25 (inferred)",
+      check: function (n, m) { return "✓ " + n + " of 9 values reproduced in your browser. Largest error " + m + " ULP."; } },
+    zh: { x: "训练算力（PF-days，对数轴）", y: "Loss（nats/token）", gap: "算力相差 14,160 倍", compute: "算力", flop: "FLOP", loss: "Loss", fit: "拟合预测", implied: "≈1.235e25（推断）",
+      check: function (n, m) { return "✓ 浏览器已复算 " + n + " / 9 个数值，最大误差 " + m + " ULP。"; } }
+  };
+  var lang = "en";
+  var chart = document.getElementById("chart");
+  var tip = document.getElementById("tip");
+
+  function flop(k, ns) { var K = BigInt(k); return 36864n * K * K * (147n * K + 1n) * 4097n * ns; }
+  function commas(v) { return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function ulpError(x, F) {
+    var view = new DataView(new ArrayBuffer(8));
+    view.setFloat64(0, x);
+    var bits = view.getBigUint64(0);
+    var exponent = Number((bits >> 52n) & 0x7ffn) - 1075;
+    var mantissa = (bits & ((1n << 52n) - 1n)) | (1n << 52n);
+    var shift = BigInt(-exponent);
+    var diff = (F << shift) - mantissa * U;
+    if (diff < 0n) diff = -diff;
+    return Number(diff * 10000n / U) / 10000;
+  }
+  function law(c) { return 0.802 * Math.pow(c, -0.122) + 0.71; }
+  function el(name, attrs, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderTables() {
+    var body = document.getElementById("rows");
+    var worst = 0, passed = 0;
+    body.textContent = "";
+    RUNGS.forEach(function (r) {
+      var err = ulpError(r.x, r.F);
+      worst = Math.max(worst, err);
+      if (err < 0.5) passed += 1;
+      var tr = document.createElement("tr");
+      [String(r.k), String(r.x), commas(r.F), String(147 * r.k + 1), commas(r.ns), err.toFixed(3)].forEach(function (v) {
+        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    renderTables.passed = passed; renderTables.worst = worst.toFixed(3);
+    document.getElementById("stat-rungs").textContent = passed + " / 9";
+    var arch = document.getElementById("arch");
+    arch.textContent = "";
+    ARCH.forEach(function (a) {
+      var matched = RUNGS.filter(function (r) {
+        var k = BigInt(r.k), d = a[4] * k, n = a[5] * k;
+        return n * (a[6] * d * d + a[7] * d) + a[8] * d * d === 6144n * k * k * (147n * k + 1n);
+      }).length;
+      var tr = document.createElement("tr");
+      [a[0], a[1], a[2], a[3], matched + " / 9"].forEach(function (v) {
+        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      arch.appendChild(tr);
+    });
+  }
+
+  function showTip(event, point) {
+    var t = TEXT[lang];
+    var isGpt = !point.k;
+    var lines = [[t.compute, isGpt ? "142,968.556" : String(+point.x.toPrecision(5))], [t.flop, isGpt ? t.implied : Number(point.F).toExponential(3)], [t.loss, point.loss.toFixed(3)]];
+    if (isGpt) lines.push([t.fit, law(GPT4.x).toFixed(3)]);
+    tip.textContent = "";
+    var title = document.createElement("strong");
+    title.textContent = isGpt ? "GPT-4" : "k = " + point.k;
+    tip.appendChild(title);
+    lines.forEach(function (l) {
+      var row = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = l[0]; b.textContent = l[1]; row.appendChild(a); row.appendChild(b); tip.appendChild(row);
+    });
+    tip.hidden = false;
+    var box = chart.getBoundingClientRect();
+    var mark = event.currentTarget.getBoundingClientRect();
+    var left = Math.max(0, Math.min(mark.left - box.left + mark.width / 2 - 118, box.width - 236));
+    var top = mark.top - box.top - tip.offsetHeight - 2;
+    if (top < 0) top = mark.bottom - box.top + 2;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+
+  function draw() {
+    var old = chart.querySelector("svg");
+    if (old) old.remove();
+    hideTip();
+    var W = Math.max(300, chart.clientWidth);
+    var H = Math.max(330, Math.min(470, W * 0.5));
+    var m = { l: 34, r: 14, t: 28, b: 48 };
+    var small = W < 560;
+    var fs = small ? 11 : 12;
+    var x0 = -5.4, x1 = 5.75, y0 = 0.5, y1 = 4.2;
+    function X(v) { return m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r); }
+    function Y(v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); }
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Loss against training compute for nine smaller models and GPT-4, with a fitted power law." });
+    var txt = { fill: "var(--muted)", "font-size": fs, "font-family": "var(--mono)" };
+    function attrs(extra) { var o = {}; Object.keys(txt).forEach(function (k) { o[k] = txt[k]; }); Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
+
+    [1, 2, 3, 4].forEach(function (v) {
+      svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--rule)", "stroke-width": 1 }));
+      svg.appendChild(el("text", attrs({ x: m.l - 7, y: Y(v) + 4, "text-anchor": "end" }), String(v)));
+    });
+    svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--muted)", "stroke-width": 1 }));
+    [["10⁻⁵", -5], ["10⁻³", -3], ["10⁻¹", -1], ["10¹", 1], ["10³", 3], ["10⁵", 5]].forEach(function (tick) {
+      var px = X(Math.pow(10, tick[1]));
+      svg.appendChild(el("line", { x1: px, x2: px, y1: H - m.b, y2: H - m.b + 4, stroke: "var(--muted)", "stroke-width": 1 }));
+      svg.appendChild(el("text", attrs({ x: px, y: H - m.b + 18, "text-anchor": "middle" }), tick[0]));
+    });
+    svg.appendChild(el("text", attrs({ x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", "font-family": "var(--body)" }), TEXT[lang].x));
+    svg.appendChild(el("text", attrs({ x: 0, y: 13, "font-family": "var(--body)" }), TEXT[lang].y));
+
+    function path(a, b) {
+      var d = "", steps = 120, la = Math.log10(a), lb = Math.log10(b);
+      for (var i = 0; i <= steps; i++) {
+        var c = Math.pow(10, la + (lb - la) * i / steps);
+        d += (i ? "L" : "M") + X(c).toFixed(1) + " " + Y(law(c)).toFixed(1);
+      }
+      return d;
+    }
+    var last = RUNGS[RUNGS.length - 1];
+    svg.appendChild(el("path", { d: path(RUNGS[0].x, last.x), fill: "none", stroke: "var(--series-1)", "stroke-width": 2 }));
+    svg.appendChild(el("path", { d: path(last.x, GPT4.x), fill: "none", stroke: "var(--series-1)", "stroke-width": 2, "stroke-dasharray": "5 5" }));
+
+    var by = Y(2.2), xa = X(last.x), xb = X(GPT4.x);
+    var bracket = { stroke: "var(--muted)", "stroke-width": 1 };
+    svg.appendChild(el("line", Object.assign({ x1: xa, x2: xb, y1: by, y2: by }, bracket)));
+    svg.appendChild(el("line", Object.assign({ x1: xa, x2: xa, y1: by - 5, y2: Y(last.loss) - 10, "stroke-dasharray": "2 3" }, bracket)));
+    svg.appendChild(el("line", Object.assign({ x1: xb, x2: xb, y1: by - 5, y2: Y(GPT4.loss) - 10, "stroke-dasharray": "2 3" }, bracket)));
+    svg.appendChild(el("text", { x: (xa + xb) / 2, y: by - 9, "text-anchor": "middle", fill: "var(--fg)", "font-size": fs + 1, "font-weight": 500, "font-family": "var(--body)" }, TEXT[lang].gap));
+
+    function mark(p, color, r, label) {
+      var g = el("g", { tabindex: 0, role: "img", "aria-label": label, style: "cursor:pointer;outline:none" });
+      g.appendChild(el("circle", { cx: X(p.x), cy: Y(p.loss), r: 16, fill: "transparent" }));
+      g.appendChild(el("circle", { cx: X(p.x), cy: Y(p.loss), r: r, fill: color, stroke: "var(--panel)", "stroke-width": 2 }));
+      g.addEventListener("pointerenter", function (e) { showTip(e, p); });
+      g.addEventListener("pointerleave", hideTip);
+      g.addEventListener("focus", function (e) { showTip(e, p); });
+      g.addEventListener("blur", hideTip);
+      svg.appendChild(g);
+    }
+    RUNGS.forEach(function (r) { mark(r, "var(--series-1)", small ? 4.5 : 5.5, "k " + r.k + ", loss " + r.loss.toFixed(3)); });
+    mark(GPT4, "var(--series-2)", small ? 6 : 7.5, "GPT-4, loss " + GPT4.loss.toFixed(3));
+
+    var strong = { fill: "var(--fg)", "font-size": fs, "font-family": "var(--mono)" };
+    svg.appendChild(el("text", Object.assign({ x: X(RUNGS[0].x) + 11, y: Y(RUNGS[0].loss) + 4 }, strong), "k = 1"));
+    svg.appendChild(el("text", Object.assign({ x: xa - 8, y: Y(last.loss) + 19, "text-anchor": "end" }, strong), "k = 12"));
+    svg.appendChild(el("text", Object.assign({ x: xb + 4, y: Y(GPT4.loss) + 23, "text-anchor": "end" }, strong), "GPT-4 · " + GPT4.loss.toFixed(3)));
+    chart.insertBefore(svg, tip);
+  }
+
+  function setLang(next) {
+    lang = next === "zh" ? "zh" : "en";
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+    document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("btn-zh").setAttribute("aria-pressed", String(lang === "zh"));
+    document.getElementById("check-line").textContent = TEXT[lang].check(renderTables.passed, renderTables.worst);
+    draw();
+  }
+
+  renderTables();
+  document.getElementById("btn-en").addEventListener("click", function () { location.hash = "en"; setLang("en"); });
+  document.getElementById("btn-zh").addEventListener("click", function () { location.hash = "zh"; setLang("zh"); });
+  window.addEventListener("hashchange", function () { setLang(location.hash === "#zh" ? "zh" : "en"); });
+  setLang(location.hash === "#zh" ? "zh" : "en");
+  if (window.ResizeObserver) {
+    var lastWidth = chart.clientWidth;
+    new ResizeObserver(function () {
+      if (Math.abs(chart.clientWidth - lastWidth) > 1) { lastWidth = chart.clientWidth; draw(); }
+    }).observe(chart);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
