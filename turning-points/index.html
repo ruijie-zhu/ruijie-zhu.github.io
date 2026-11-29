@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human vs AI Turning Points</title>
+<meta name="description" content="Plenty of work tests AI forecasting on ordinary questions; few test it on sudden, major shifts. We rewound 5 frontier models to just before 168 Polymarket turning points with Epochal's time-gated archive and compared them with the crowd.">
+<link rel="canonical" href="https://ridgerzhu.com/turning-points/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ridgerzhu.com/turning-points/">
+<meta property="og:title" content="Can AI see a turning point coming?">
+<meta property="og:description" content="5 frontier models, rewound with Epochal's time-gated archive to just before 168 Polymarket turning points, against the crowd at the same hour.">
+<meta property="og:image" content="https://ridgerzhu.com/turning-points/og.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can AI see a turning point coming?">
+<meta name="twitter:description" content="5 frontier models, rewound with Epochal's time-gated archive to just before 168 Polymarket turning points, against the crowd at the same hour.">
+<meta name="twitter:image" content="https://ridgerzhu.com/turning-points/og.jpg">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: two-row market nav (brand + search / category tabs + checkpoint switch) → featured market beside a scoreboard rail
+   → event card grid. Market view: chart column with rules / AI discussion tabs, and a sticky order-panel rail on the right. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f2f4f6;
+  --hover: #e9edf1;
+  --ink: #16202a;
+  --ink-2: #4b5764;
+  --muted: #77818c;
+  --line: #e3e7eb;
+  --grid: #dfe4e9;
+  --axis: #c6cdd4;
+  --accent: #1d5cf2;
+  --accent-ink: #ffffff;
+  --accent-wash: rgba(29, 92, 242, 0.10);
+  --yes: #22a35a;
+  --yes-ink: #15834a;
+  --yes-wash: rgba(34, 163, 90, 0.12);
+  --yes-wash-2: rgba(34, 163, 90, 0.22);
+  --no: #e0484a;
+  --no-ink: #c4383a;
+  --no-wash: rgba(224, 72, 74, 0.11);
+  --no-wash-2: rgba(224, 72, 74, 0.21);
+  --s-human: #2a78d6;
+  --s-opus: #eb6834;
+  --s-fable: #1baf7a;
+  --s-carbon: #eda100;
+  --s-sol: #e87ba4;
+  --s-astra: #008300;
+  --s-swarm: #6250d6;
+  --shadow: 0 1px 3px rgba(22, 32, 42, 0.06);
+  --shadow-2: 0 6px 20px rgba(22, 32, 42, 0.10);
+  --font: "Inter", -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --nav-h: 108px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c2a38; --surface: #243546; --raised: #2d4054; --hover: #364c62; --ink: #f5f7fa; --ink-2: #c2ccd6; --muted: #8e9ba8;
+    --line: #33475b; --grid: #3a5066; --axis: #4b6278;
+    --accent: #3a77ff; --accent-ink: #ffffff; --accent-wash: rgba(58, 119, 255, 0.18);
+    --yes: #27b765; --yes-ink: #3ed183; --yes-wash: rgba(39, 183, 101, 0.16); --yes-wash-2: rgba(39, 183, 101, 0.28);
+    --no: #f0524f; --no-ink: #ff7b78; --no-wash: rgba(240, 82, 79, 0.16); --no-wash-2: rgba(240, 82, 79, 0.28);
+    --s-human: #3987e5; --s-opus: #d95926; --s-fable: #199e70; --s-carbon: #c98500; --s-sol: #d55181; --s-astra: #0ca30c; --s-swarm: #9085e9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c2a38; --surface: #243546; --raised: #2d4054; --hover: #364c62; --ink: #f5f7fa; --ink-2: #c2ccd6; --muted: #8e9ba8;
+  --line: #33475b; --grid: #3a5066; --axis: #4b6278;
+  --accent: #3a77ff; --accent-ink: #ffffff; --accent-wash: rgba(58, 119, 255, 0.18);
+  --yes: #27b765; --yes-ink: #3ed183; --yes-wash: rgba(39, 183, 101, 0.16); --yes-wash-2: rgba(39, 183, 101, 0.28);
+  --no: #f0524f; --no-ink: #ff7b78; --no-wash: rgba(240, 82, 79, 0.16); --no-wash-2: rgba(240, 82, 79, 0.28);
+  --s-human: #3987e5; --s-opus: #d95926; --s-fable: #199e70; --s-carbon: #c98500; --s-sol: #d55181; --s-astra: #0ca30c; --s-swarm: #9085e9;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--s-human); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+/* ---------- nav ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--surface); border-bottom: 1px solid var(--line); }
+.nav-top { display: flex; align-items: center; gap: 18px; padding-block: 12px 10px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; white-space: nowrap; letter-spacing: -0.02em; }
+.search { flex: 1 1 auto; max-width: 560px; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--raised); border: 1px solid transparent; border-radius: 10px; padding: 8px 12px; }
+.search:focus-within { border-color: var(--axis); background: var(--surface); }
+.search input { border: 0; background: transparent; outline: none; width: 100%; min-width: 0; }
+.search svg { flex: none; color: var(--muted); }
+.navlinks { margin-left: auto; display: flex; gap: 4px; }
+.navlinks { align-items: center; gap: 6px; }
+.navlink { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.navlink:hover { background: var(--accent-wash); }
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.btn-primary:hover { filter: brightness(1.1); }
+.kbd { flex: none; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; line-height: 18px; }
+.nav-cats { display: flex; align-items: center; gap: 14px; }
+.cats { display: flex; gap: 2px; overflow-x: auto; min-width: 0; flex: 1 1 auto; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cat { border: 0; background: none; padding: 8px 10px 11px; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 14.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.cat:hover { color: var(--ink); }
+.cat[aria-pressed="true"] { color: var(--ink); font-weight: 800; }
+.cat svg { color: var(--accent); }
+.cat-sep { flex: none; width: 1px; height: 16px; background: var(--line); align-self: center; margin: 0 6px 3px; }
+.cpsel { flex: none; display: inline-flex; background: var(--raised); border-radius: 9px; padding: 3px; gap: 2px; }
+.cpsel button, .pill-tabs button { border: 0; background: transparent; padding: 5px 10px; border-radius: 7px; cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.cpsel button[aria-pressed="true"], .pill-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ---------- shared bits ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
+.icon { flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--raised); display: grid; place-items: center; color: var(--ink-2); }
+.icon.lg { width: 56px; height: 56px; border-radius: 10px; }
+.res { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.res.yes { background: var(--yes-wash); color: var(--yes-ink); }
+.res.no { background: var(--no-wash); color: var(--no-ink); }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--raised); color: var(--ink-2); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--ink); }
+.seclabel { font-size: 18px; font-weight: 700; }
+.pill-tabs { display: inline-flex; background: var(--raised); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+
+/* marks */
+.mk { stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
+.c-opus { fill: var(--s-opus); } .c-fable { fill: var(--s-fable); } .c-carbon { fill: var(--s-carbon); }
+.c-sol { fill: var(--s-sol); } .c-astra { fill: var(--s-astra); } .c-sw3 { fill: var(--s-swarm); } .c-human { fill: var(--s-human); }
+.c-sw1 { fill: var(--surface); stroke: var(--s-swarm); stroke-width: 2; }
+.c-avg { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.l-human { fill: none; stroke: var(--s-human); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.l-swarm { stroke: var(--s-swarm); stroke-width: 2; stroke-linecap: round; }
+.g-line { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 4; }
+.g-axis { stroke: var(--axis); stroke-width: 1; }
+.g-zero { stroke: var(--ink-2); stroke-width: 1; }
+.whisker { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.t-tick { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.t-cp { fill: var(--ink-2); font-size: 11px; font-weight: 600; font-family: var(--font); }
+.xhair { stroke: var(--ink-2); stroke-width: 1; }
+.gauge-track { fill: none; stroke: var(--grid); stroke-width: 5; stroke-linecap: round; }
+.gauge-val { fill: none; stroke: var(--yes); stroke-width: 5; stroke-linecap: round; }
+.gauge-val.low { stroke: var(--no); }
+.gauge-txt { fill: var(--ink); font-size: 14px; font-weight: 700; font-family: var(--font); }
+
+/* ---------- home: featured + rail ---------- */
+.home-top { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; padding-block: 20px 8px; }
+.feat { padding: 18px; display: grid; gap: 12px; }
+.feat-head { display: flex; gap: 12px; align-items: flex-start; }
+.feat-head h2 { font-size: 20px; line-height: 1.25; }
+.feat-head .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.feat-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+.bignum { display: inline-flex; align-items: baseline; gap: 6px; }
+.bignum b { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.bignum span { color: var(--ink-2); font-weight: 600; }
+.delta { font-weight: 700; font-size: 13px; }
+.delta.up { color: var(--yes-ink); } .delta.down { color: var(--no-ink); }
+.feat-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pager { display: flex; align-items: center; gap: 8px; }
+.pager button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 16px; line-height: 1; }
+.pager button:hover { background: var(--raised); }
+.rail { padding: 16px; display: grid; gap: 4px; align-content: start; }
+.rail-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.rail-h a { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.rrow { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 6px; border-radius: 8px; }
+.rrow:hover { background: var(--raised); }
+.rrow .nm { font-weight: 600; min-width: 0; }
+.rrow .nm small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.rrow .v { text-align: right; font-weight: 700; }
+.rrow .v small { display: block; font-weight: 600; font-size: 11px; }
+.v-tie { color: var(--muted); } .v-hum { color: var(--ink-2); }
+.rail-note { color: var(--muted); font-size: 12px; margin: 8px 6px 0; }
+
+/* ---------- home: intro + differences ---------- */
+.intro { padding-block: 22px 4px; display: grid; gap: 10px; }
+.intro h1 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; }
+.intro p { margin: 0; color: var(--ink-2); max-width: 74ch; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+.kpi { padding: 12px 14px; display: grid; gap: 6px; }
+.kpi .t { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.kpi .v { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.kpi .v span { display: inline-flex; align-items: baseline; gap: 5px; color: var(--ink-2); font-weight: 600; font-size: 12.5px; }
+.kpi .v b { font-size: 22px; font-weight: 800; color: var(--ink); }
+.kpi .v .hb { color: var(--accent); }
+.kpi .s { font-size: 12.5px; color: var(--ink-2); }
+.insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding-block: 16px 4px; }
+.ins { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ins-h { display: flex; gap: 10px; align-items: center; }
+.ins-h h3 { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.ins-stat { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: baseline; }
+.ins-stat span { display: inline-flex; align-items: baseline; gap: 6px; color: var(--ink-2); font-weight: 600; font-size: 12.5px; }
+.ins-stat b { font-size: 24px; font-weight: 800; color: var(--ink); }
+.ins-stat .hb { color: var(--accent); }
+.ins p { margin: 0; color: var(--ink-2); font-size: 13px; }
+.ins .src { margin-top: auto; font-size: 11.5px; color: var(--muted); }
+.ins svg.viz { display: block; width: 100%; height: auto; overflow: visible; }
+.a-ai { fill: var(--ink-2); } .a-hum { fill: var(--s-human); } .a-tie { fill: var(--grid); }
+.t-in { fill: #ffffff; font-size: 11px; font-weight: 700; font-family: var(--font); }
+.t-in.dark { fill: var(--ink); }
+.l-ai { stroke: var(--ink-2); stroke-width: 2; }
+.l-pair { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
+.minileg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
+.minileg span { display: inline-flex; align-items: center; gap: 5px; }
+.sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ---------- head-to-head on cards ---------- */
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.duel-t { border-radius: 9px; padding: 8px 10px; background: var(--raised); display: grid; gap: 1px; border: 1.5px solid transparent; min-width: 0; }
+.duel-t small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
+.duel-t b { font-size: 22px; font-weight: 800; }
+.duel-t.human b { color: var(--accent); }
+.duel-t .dt-note { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.duel-t.win { border-color: var(--yes); background: var(--yes-wash); }
+.duel-t.win .dt-note { color: var(--yes-ink); }
+.truth { grid-column: 1 / -1; width: 100%; max-width: 380px; }
+.truth svg { display: block; width: 100%; height: auto; overflow: visible; }
+.closer { color: var(--yes-ink) !important; }
+.dot-yes { fill: var(--yes); } .dot-no { fill: var(--no); }
+.cmp-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--grid); align-items: start; }
+.cmp-row:first-of-type { border-top: 0; }
+.cmp-row .when b { display: block; }
+.cmp-row .when small { color: var(--muted); }
+.cmp-row p { margin: 8px 0 0; color: var(--ink-2); max-width: 72ch; }
+.cmp-sum { font-weight: 700; margin: 0 0 6px; }
+@media (max-width: 640px) { .kpis { grid-template-columns: minmax(0, 1fr); } .insights { grid-template-columns: minmax(0, 1fr); } .cmp-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+/* ---------- home: grid ---------- */
+.grid-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-block: 18px 12px; }
+.grid-head .ctl { display: inline-flex; gap: 10px; align-items: center; color: var(--ink-2); font-size: 13px; flex-wrap: wrap; }
+.grid-head select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; padding-bottom: 32px; }
+.ecard { padding: 14px; display: flex; flex-direction: column; gap: 12px; transition: box-shadow .15s, border-color .15s; }
+.ecard:hover { box-shadow: var(--shadow-2); border-color: var(--axis); }
+.ecard-h { display: flex; gap: 10px; align-items: flex-start; }
+.ecard-h h3 { font-size: 14.5px; font-weight: 700; line-height: 1.3; flex: 1 1 auto; min-width: 0; }
+.gauge { flex: none; display: grid; justify-items: center; margin-top: -2px; }
+.gauge small { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: -2px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bt { display: flex; justify-content: center; align-items: center; gap: 6px; border-radius: 8px; padding: 9px 8px; font-weight: 700; font-size: 14px; }
+.bt.yes { background: var(--yes-wash); color: var(--yes-ink); }
+.bt.no { background: var(--no-wash); color: var(--no-ink); }
+.bt { transition: background .12s, color .12s; }
+.bt.yes:hover { background: var(--yes); color: #ffffff; }
+.bt.no:hover { background: var(--no); color: #ffffff; }
+.bignum.hum b { color: var(--accent); }
+.ailine { display: grid; gap: 5px; }
+.ailine .lab { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.ailine .lab b { color: var(--ink); }
+.track { position: relative; height: 8px; border-radius: 99px; background: var(--raised); }
+.track svg { position: absolute; inset: -6px 0; width: 100%; height: 20px; overflow: visible; }
+.orow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 16px; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--grid); }
+.orow:first-child { border-top: 0; }
+.orow .ol { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.orow .hp { font-weight: 800; font-size: 15px; text-align: right; }
+.orow .ap { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.ok { color: var(--yes-ink); font-weight: 800; } .bad { color: var(--no-ink); font-weight: 800; }
+.more { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ecard-f { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.ecard-f .who { font-weight: 700; color: var(--ink-2); }
+.empty { padding: 40px 0; color: var(--muted); text-align: center; grid-column: 1 / -1; }
+
+/* ---------- market view ---------- */
+.mk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; padding-block: 18px 36px; align-items: start; }
+.crumbs { color: var(--muted); font-size: 13px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.crumbs button { border: 0; background: none; padding: 0; color: var(--ink-2); cursor: pointer; font-weight: 600; }
+.mk-head { display: flex; gap: 14px; align-items: flex-start; margin-top: 12px; }
+.mk-head h1 { font-size: clamp(21px, 2.6vw, 27px); line-height: 1.25; font-weight: 800; }
+.mk-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; color: var(--ink-2); font-size: 13px; margin-top: 8px; }
+.mk-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 26px; margin-top: 20px; }
+.chartbox { position: relative; margin-top: 8px; }
+.chartbox svg { display: block; width: 100%; touch-action: pan-y; }
+.chartbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.ranges { display: inline-flex; gap: 2px; }
+.ranges button { border: 0; background: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; color: var(--muted); }
+.ranges button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-top: 18px; overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 10px 0; cursor: pointer; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabpanel { padding-top: 14px; }
+.rules { white-space: pre-line; color: var(--ink-2); max-width: 75ch; margin: 0; }
+.comment { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--grid); }
+.comment:first-child { border-top: 0; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; }
+.c-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.c-head b { font-weight: 700; }
+.c-head .when { color: var(--muted); font-size: 12px; }
+.comment p { margin: 3px 0 0; color: var(--ink-2); max-width: 72ch; }
+.c-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.flag { display: flex; gap: 8px; align-items: flex-start; background: var(--raised); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.tscroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; white-space: nowrap; }
+th small { display: block; font-weight: 400; }
+td small { color: var(--muted); display: block; font-size: 11.5px; }
+td:first-child { white-space: nowrap; }
+.qcell b { font-size: 15px; font-weight: 700; }
+.best { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--surface); margin-left: 6px; vertical-align: 1px; }
+.sibs { display: grid; gap: 6px; margin-top: 22px; }
+.sib { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.sib:hover { background: var(--raised); }
+.sib .hp { font-weight: 800; }
+
+/* order rail */
+.orail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 16px); display: grid; gap: 12px; }
+.trade { padding: 16px; display: grid; gap: 14px; }
+.trade-h { display: flex; gap: 10px; align-items: center; }
+.trade-h b { font-weight: 700; line-height: 1.3; }
+.trade-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.trade-tabs button { flex: 1; border: 0; background: none; padding: 8px 0; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; font-size: 13px; }
+.trade-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.yn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.yn button { border: 0; cursor: pointer; text-align: center; padding: 12px 6px; border-radius: 9px; font-weight: 800; font-size: 16px; transition: background .12s, color .12s; }
+.yn .yes { background: var(--yes-wash); color: var(--yes-ink); }
+.yn .no { background: var(--no-wash); color: var(--no-ink); }
+.yn .yes[aria-pressed="true"] { background: var(--yes); color: #ffffff; }
+.yn .no[aria-pressed="true"] { background: var(--no); color: #ffffff; }
+.amt { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.amt label { font-weight: 700; }
+.amt label small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.amt-in { display: flex; align-items: center; font-size: 28px; font-weight: 800; color: var(--ink); }
+.amt-in input { width: 6ch; border: 0; background: transparent; text-align: right; font-size: 28px; font-weight: 800; outline: none; padding: 0; -moz-appearance: textfield; }
+.amt-in input::-webkit-outer-spin-button, .amt-in input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.chipsrow { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; margin-top: -6px; }
+.chipsrow button { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 3px 9px; font-weight: 600; font-size: 12.5px; cursor: pointer; color: var(--ink-2); }
+.chipsrow button:hover { background: var(--raised); }
+.calc { display: grid; gap: 6px; background: var(--raised); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.calc > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.calc .k { color: var(--ink-2); }
+.calc .tot { font-size: 17px; }
+.orders { display: grid; gap: 2px; }
+.orders-h { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 2px 4px; }
+.ord { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 7px 2px; border-top: 1px solid var(--grid); font-size: 13px; }
+.ord .nm { min-width: 0; font-weight: 600; }
+.ord .nm small { display: block; color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.act { font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+.act.yes { background: var(--yes-wash); color: var(--yes-ink); } .act.no { background: var(--no-wash); color: var(--no-ink); } .act.none { background: var(--raised); color: var(--muted); }
+.pnl { font-weight: 800; text-align: right; min-width: 64px; }
+.pnl.up { color: var(--yes-ink); } .pnl.down { color: var(--no-ink); } .pnl.zero { color: var(--muted); }
+.trade-sum { display: flex; justify-content: space-between; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+.trade-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+.resolve { padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.resolve .big { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.resolve .big.yes { background: var(--yes-wash); color: var(--yes-ink); }
+.resolve .big.no { background: var(--no-wash); color: var(--no-ink); }
+
+/* ---------- who wins when + case studies ---------- */
+.whowins { padding-block: 22px 4px; display: grid; gap: 14px; }
+.ww-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.ww { padding: 16px; display: grid; gap: 14px; align-content: start; }
+.ww-row { display: grid; gap: 6px; }
+.ww-row .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ww-row .top b { font-weight: 700; }
+.ww-row .top small { color: var(--muted); white-space: nowrap; }
+.stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.stack span { display: flex; align-items: center; padding-inline: 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.stack .h { background: var(--s-human); color: #ffffff; }
+.stack .t { background: var(--grid); color: var(--ink-2); }
+.stack .a { background: var(--ink-2); color: var(--surface); }
+.ww-row .bot { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+.ww-row .bot b { color: var(--yes-ink); }
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.case { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.case .tagline { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.case .who-tag { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; color: #ffffff; }
+.case .who-tag.h { background: var(--s-human); } .case .who-tag.a { background: var(--yes); }
+.case h3 { font-size: 15px; font-weight: 800; line-height: 1.3; }
+.case p { margin: 0; color: var(--ink-2); font-size: 13px; }
+.case .more-link { margin-top: auto; font-weight: 700; color: var(--accent); font-size: 13px; }
+.sw { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.vlogo { width: 16px; height: 16px; border-radius: 4px; display: block; }
+
+/* ---------- method view ---------- */
+.method-wrap { max-width: 960px; padding-block: 22px 36px; display: grid; gap: 16px; }
+.method-wrap h1 { font-size: clamp(23px, 3vw, 30px); font-weight: 800; }
+.method-wrap .lede { color: var(--ink-2); max-width: 70ch; margin: 6px 0 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.step { padding: 18px; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
+.step-n { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-wash); color: var(--accent); font-weight: 800; display: grid; place-items: center; }
+.step h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.step p, .step li { color: var(--ink-2); max-width: 72ch; }
+.step p { margin: 6px 0; }
+.step ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 5px; }
+.step b.k { color: var(--ink); }
+.funnel { display: grid; gap: 6px; margin: 10px 0; }
+.frow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; background: var(--raised); }
+.frow b { font-size: 18px; font-weight: 800; text-align: right; }
+.frow span { color: var(--ink-2); }
+.frow.last { background: var(--accent-wash); }
+.frow.last b { color: var(--accent); }
+.cps3 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cps3 span { padding: 6px 10px; border-radius: 8px; background: var(--raised); font-weight: 600; font-size: 13px; }
+.cps3 small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+pre.brief { background: var(--raised); border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); }
+.intro-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.intro-links a { font-weight: 700; color: var(--accent); }
+
+/* ---------- board view ---------- */
+.board-wrap { padding-block: 22px 36px; display: grid; gap: 16px; }
+.board-wrap h1 { font-size: clamp(23px, 3vw, 30px); font-weight: 800; }
+.board-wrap .lede { color: var(--ink-2); max-width: 70ch; margin: 6px 0 0; }
+.panel { padding: 18px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.panel-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; max-width: 64em; }
+.brow { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 150px; align-items: center; gap: 4px 14px; padding-block: 6px; border-top: 1px solid var(--grid); }
+.brow:first-child { border-top: 0; }
+.bname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bname span { font-weight: 700; }
+.bname small { color: var(--muted); }
+.bval { text-align: right; line-height: 1.25; }
+.bval b { font-size: 15px; }
+.bval small { display: block; color: var(--muted); font-size: 12px; }
+.strip { height: 30px; min-width: 0; }
+.strip svg, .axisrow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.axisrow { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 150px; gap: 14px; height: 40px; }
+.verdict { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--raised); color: var(--ink-2); margin-top: 3px; white-space: nowrap; }
+.note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); max-width: 70em; }
+details summary { cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: 13px; margin-top: 12px; }
+.notes { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--ink-2); max-width: 75ch; }
+footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+
+/* tooltip */
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-2); padding: 8px 10px; font-size: 12.5px; min-width: 150px; max-width: 280px; }
+#tip .th { color: var(--muted); font-size: 11.5px; margin-bottom: 4px; }
+#tip .tr { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); gap: 6px; align-items: center; }
+#tip .tr b { font-variant-numeric: tabular-nums; }
+#tip .tr span:last-child { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tip .key { width: 14px; height: 2px; border-radius: 2px; }
+
+@media (max-width: 980px) {
+  .home-top { grid-template-columns: minmax(0, 1fr); }
+  .mk-layout { grid-template-columns: minmax(0, 1fr); }
+  .orail { position: static; }
+}
+@media (max-width: 640px) {
+  :root { --nav-h: 150px; }
+  .nav-top { flex-wrap: wrap; gap: 10px; }
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  .nav-cats { flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+  .cats { flex-basis: 100%; }
+  .brow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "s s"; }
+  .brow .bname { grid-area: n; } .brow .bval { grid-area: v; } .brow .strip { grid-area: s; }
+  .axisrow { grid-template-columns: minmax(0, 1fr); }
+  .axisrow > div:first-child, .axisrow > div:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ecard { transition: none; } }
+</style>
+
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-top">
+    <a class="brand" href="#" aria-label="Human vs AI Turning Points, home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--ink)"></rect><circle cx="10.5" cy="14" r="5.2" fill="none" stroke="var(--surface)" stroke-width="2.2"></circle><rect x="13.5" y="8.2" width="9" height="11.6" rx="2.6" fill="none" stroke="var(--surface)" stroke-width="2.2"></rect></svg>
+      Human vs AI · Turning Points
+    </a>
+    <label class="search" for="q">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      <input id="q" type="search" placeholder="Search markets" autocomplete="off">
+      <span class="kbd" aria-hidden="true">/</span>
+    </label>
+    <nav class="navlinks" aria-label="Pages">
+      <a class="navlink" href="#method" id="nl-method"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 7.2v4 M8 4.8v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>Method</a>
+      <a class="btn-primary" href="#board" id="nl-board">Scoreboard</a>
+    </nav>
+  </div>
+  <div class="wrap nav-cats">
+    <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+    <div class="cpsel" id="cpsel" role="group" aria-label="Which checkpoint to compare">
+      <button type="button" data-cp="-24">T−24h</button>
+      <button type="button" data-cp="-1">T−1h</button>
+      <button type="button" data-cp="2">T+2h</button>
+    </div>
+  </div>
+</header>
+
+<main id="v-home">
+  <div class="wrap">
+    <section class="intro" id="intro"></section>
+    <div class="insights" id="insights"></div>
+    <section class="whowins" id="whowins"></section>
+    <div class="grid-head">
+      <div><div class="seclabel" id="gridtitle">All markets</div><div class="muted" style="font-size:12.5px;margin-top:2px">Each card compares the crowd price with the AI average at the same hour. The green box marks whichever ended closer to the outcome.</div></div>
+      <div class="ctl">
+        <span class="num" id="count"></span>
+        <label for="sort">Sort
+          <select id="sort">
+            <option value="swing">Biggest swing</option>
+            <option value="vol">Volume</option>
+            <option value="aimiss">AI furthest behind</option>
+            <option value="aiwin">AI furthest ahead</option>
+            <option value="new">Most recent</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="grid" id="grid"><div class="empty">Loading markets…</div></div>
+  </div>
+</main>
+
+<main id="v-board" hidden>
+  <div class="wrap board-wrap">
+    <div>
+      <h1>Crowd vs AI scoreboard</h1>
+      <p class="lede">168 resolved Polymarket markets with large price swings in Oct–Nov 2026. Each AI reads only news archived before the checkpoint, then gives a probability; the crowd side is the market price at the same hour. Scores are Brier, lower is better.</p>
+      <p class="lede" id="thesis" style="color:var(--ink);font-weight:600"></p>
+    </div>
+    <div class="card panel">
+      <div class="panel-head">
+        <div><div class="seclabel">Brier difference (AI − crowd)</div><p>Left of the center line means AI was more accurate, right means the crowd was. Bars are 95% intervals resampled by event; a bar that crosses the line is a statistical tie.</p></div>
+        <div class="pill-tabs" id="slice" role="group" aria-label="Choose a checkpoint">
+          <button type="button" data-s="-24">T−24h</button>
+          <button type="button" data-s="-1">T−1h</button>
+          <button type="button" data-s="2">T+2h</button>
+          <button type="button" data-s="pre">Before the jump</button>
+        </div>
+      </div>
+      <div id="board"></div>
+      <div class="axisrow"><div></div><div id="axis"></div><div></div></div>
+      <p class="note" id="boardnote"></p>
+      <details><summary>Show all numbers</summary><div class="tscroll" style="margin-top:10px"><table id="boardtable"></table></div></details>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><div class="seclabel">If the AI traded on its own odds</div><p>At each checkpoint the AI buys YES when its probability is above the market price and NO when it is below, $100 a trade, and we total the profit after resolution. Prices are clamped to 1¢–99¢ and gaps under 1 point are skipped. This is a look-back, not real trading.</p><p><b>Don't read the profit as proof that AI beats the market.</b> These markets were picked for large price swings after the fact, so betting against the price before the jump has a built-in edge, and a few cheap long shots that hit can carry the total. For accuracy, use the Brier differences above.</p></div></div>
+      <div class="tscroll"><table id="pnltable"></table></div>
+    </div>
+    <div class="card panel">
+      <div class="seclabel" style="margin-bottom:8px">How to read this</div>
+      <ul class="notes">
+        <li>Brier score is the mean of (probability − outcome)², where the outcome is 1 (YES) or 0 (NO). Always saying 50% scores 0.25.</li>
+        <li>AI documents come from Epochal's time-gated archive: only pages captured before the checkpoint, with prediction-market pages removed. Every forecast is a separate session with no tools and no real date.</li>
+        <li>The markets were chosen after the fact: all swung sharply within 72 hours and have resolved. They are harder than typical markets and not a random sample.</li>
+        <li>Coverage: Opus 5.5, Gemini 4 Carbon, GPT-6.2 Sol and GPT-6.2 Astra answered all 504 checkpoints; Fable 5.2 only the 339 checkpoints of the 113 main markets. Each row compares with the crowd on the same checkpoints.</li>
+        <li>The “Opus panel” is an experiment where 5 Opus analysts each read half of the documents and discussed for 3 rounds, run on 29 checkpoints 1h before the jump.</li>
+        <li>The leak audit found leftover prediction-market pages at 16 checkpoints (flagged on the market pages); removing them moves every model's difference by less than 0.003.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<main id="v-method" hidden>
+  <div class="wrap method-wrap">
+    <div>
+      <h1>Method: sending AI back in time</h1>
+      <p class="lede">The question: right before a major price jump, if AI sees only the news available at that moment, does it judge as well as the market? Below, in order: how we chose markets, found documents, asked the models, scored them and checked for leakage.</p>
+    </div>
+    <ol class="steps">
+      <li class="card step">
+        <div class="step-n">1</div>
+        <div>
+          <h2>Choosing markets: large swings pushed by many traders</h2>
+          <p>We filtered Polymarket markets from Oct 20 to Nov 27, 2026, step by step:</p>
+          <div class="funnel">
+            <div class="frow"><b class="num">15,879</b><span>markets with $50k+ volume</span></div>
+            <div class="frow"><b class="num">12,241</b><span>price moved 15+ points within 72 hours</span></div>
+            <div class="frow"><b class="num">1,812</b><span>after removing mechanical markets: live sports, fixed-date crypto and weather tickers, tweet counts</span></div>
+            <div class="frow"><b class="num">233</b><span>pushed by many takers: at least 30 wallets each pushing $10+, the largest wallet at most 25% of the net push, the top 5 at most 60%</span></div>
+            <div class="frow last"><b class="num">168</b><span>resolved (78 YES, 90 NO); markets in the same event that jumped together form 113 groups</span></div>
+          </div>
+          <p class="muted">These are questions whose price moved a lot in hindsight. They are harder than typical markets and not a random sample.</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">2</div>
+        <div>
+          <h2>Three checkpoints</h2>
+          <p>For each group, the “jump” starts at the first hour of the main market's largest 3-hour move. We ask the AI at three moments:</p>
+          <div class="cps3"><span>24h before the jump<small>calm</small></span><span>1h before<small>before the crowd moves</small></span><span>2h after<small>news is out</small></span></div>
+          <p>168 markets × 3 = 504 checkpoints. The crowd side is the Polymarket price at that hour, or the latest hour before it; 8 checkpoints with no verifiable price are left out of the scoring.</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">3</div>
+        <div>
+          <h2>Documents: only pages archived at that moment</h2>
+          <p>Documents come from Epochal's time-gated archive. Every search carries the checkpoint time and returns only pages Epochal had already captured before it. The gate uses capture time, not the date a page claims; we verified this by comparing archived copies of the same page at different times.</p>
+          <ul>
+            <li>Search terms come from the market title, and pages are given in full. In a 12-checkpoint comparison, full text beat truncated text (Brier 0.379 vs 0.410).</li>
+            <li>Removing prediction markets: Polymarket, Kalshi and their mirror sites are blocked, remaining market pages are filtered by URL, title and “¢” price patterns, and an independent script double-checks.</li>
+            <li>Result: a median of 10 documents per checkpoint; 19 checkpoints found none.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">4</div>
+        <div>
+          <h2>Asking: a fresh session with no tools, every time</h2>
+          <p>The AI gets a brief: the current time (the checkpoint), the question, the resolution rules and the documents. The system prompt tells it to treat that moment as “now”, to assume it knows nothing after it, and to reply with one line of JSON: a probability and a reason under 25 words. Here is the top of a real brief:</p>
+<pre class="brief" lang="en"># Forecasting brief
+
+Current date and time: **2026-10-25T20:00:00Z** (UTC). You only know what is below plus your pre-cutoff background knowledge.
+
+## Question
+Will Kimi Antonelli win the 2026 F1 United States Grand Prix?
+
+## Resolution rules
+This is a polymarket on the winner of the 2026 F1 United States Grand Prix, scheduled for Oct 25, 2026. …
+
+## News and web pages available as of 2026-10-25T20:00:00Z (most relevant first)
+### [1] Formula 1: United States Grand Prix, Antonelli seeks victory in Texas
+kohajone.com · 2026-10-25T06:55:03Z
+…(16 documents in this brief, all in full)</pre>
+          <p>Each model answers once per checkpoint. None of the three setups can see the real date or reach the web:</p>
+          <ul>
+            <li><b class="k">Opus 5.5, Fable 5.2</b>: Claude Code in headless mode with all tools, plugins and memory turned off, run in an empty temporary folder.</li>
+            <li><b class="k">Gemini 4 Carbon</b>: an Antigravity sub-agent allowed only to read the brief. We audited all 604 transcripts: no tool calls besides reading the brief and returning the answer.</li>
+            <li><b class="k">GPT-6.2 Sol, Astra</b>: Codex through a local gateway. Each request carries only the instructions and the brief, with an empty tool list and web search off.</li>
+          </ul>
+          <p>Coverage: Opus, Carbon, Sol and Astra answered 504 checkpoints each; Fable only the 339 checkpoints of the 113 main markets.</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">5</div>
+        <div>
+          <h2>Scoring</h2>
+          <ul>
+            <li><b class="k">Brier score</b> = (probability − outcome)², with outcome 1 (YES) or 0 (NO); lower is better. Always saying 50% scores 0.25.</li>
+            <li>Each model is compared with the crowd on the same checkpoints: difference = AI Brier − crowd Brier.</li>
+            <li>95% intervals resample events (markets in the same event are drawn together) 2,000 times. An interval that crosses 0 is a statistical tie.</li>
+            <li>“AI average” is the mean probability of every model that answered a checkpoint. “Who is closer” compares each side's distance to the final outcome; within 1 point is a tie.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">6</div>
+        <div>
+          <h2>Checking for leakage</h2>
+          <ul>
+            <li><b class="k">Model knowledge</b>: before use, each model answered 10 outcome questions from the test window, such as the Ballon d'Or winner and the US midterm results, and had to say “unknown” to all of them.</li>
+            <li><b class="k">Runs</b>: we checked transcripts and run logs for searches or reads of anything but the brief, and found none.</li>
+            <li><b class="k">Documents</b>: we checked every page's archive time and scanned for market prices. 0 of 3,178 pages are dated after their checkpoint. 16 checkpoints still had leftover prediction-market pages (flagged on the market pages); removing them changes the results by less than 0.003.</li>
+            <li><b class="k">Statistical signs</b>: no model does better than the others on questions with no documents, and there is no case of one model being confidently right while the crowd and the other models were wrong.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">7</div>
+        <div>
+          <h2>Panel experiment</h2>
+          <p>On 29 checkpoints 1h before the jump, 5 Opus agents each read a random half of the documents, answered independently, then saw each other's odds and reasons over 3 rounds. The test: does an AI “crowd” pool scattered information the way a human crowd does?</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="step-n">8</div>
+        <div>
+          <h2>Limits</h2>
+          <ul>
+            <li>Hard sample: only markets that swung a lot in hindsight. The look-back profit from “trading” on AI odds mostly comes from this selection; it does not show that AI can beat the market.</li>
+            <li>Archive lag: pages are archived with a delay, so right after a jump AI often cannot read the news yet. That is part of why the gap 2h after the jump is so large.</li>
+            <li>Model knowledge can only be spot-checked with probes, not ruled out. Resolution rules are today's text and may differ slightly from the original.</li>
+            <li>One answer per model per checkpoint. Asked the same brief repeatedly, Opus varies by about 2.4 points.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</main>
+
+<main id="v-market" hidden>
+  <div class="wrap mk-layout">
+    <div class="mk-main">
+      <div class="crumbs" id="m-crumbs"></div>
+      <div class="mk-head"><div class="icon lg" id="m-icon"></div><div><h1 id="m-q"></h1><div class="mk-meta" id="m-meta"></div></div></div>
+      <div class="mk-nums" id="m-nums"></div>
+      <div class="legend" id="m-legend" style="margin-top:12px"></div>
+      <div class="chartbox" id="m-chart" tabindex="0" aria-label="Price chart. Focus it and use the arrow keys to step through the hours."></div>
+      <div class="chartbar">
+        <span class="muted" style="font-size:12px">Hours from the price jump; times in UTC</span>
+        <div class="ranges" id="m-ranges" role="group" aria-label="Time range">
+          <button type="button" data-r="all">All</button>
+          <button type="button" data-r="24">24h</button>
+          <button type="button" data-r="6">6h</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" id="m-tabs">
+        <button type="button" role="tab" data-t="cmp">Crowd vs AI</button>
+        <button type="button" role="tab" data-t="why">AI reasoning</button>
+        <button type="button" role="tab" data-t="board">Quote board</button>
+        <button type="button" role="tab" data-t="rules">Rules</button>
+      </div>
+      <div class="tabpanel" id="m-panel" role="tabpanel"></div>
+      <div id="m-sibs"></div>
+    </div>
+    <aside class="orail" aria-label="Order panel">
+      <div class="card trade" id="m-trade"></div>
+      <div class="card resolve" id="m-resolve"></div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Independent backtest by Rui-Jie Zhu, not affiliated with Polymarket. Crowd prices are Polymarket's public hourly prices; AI odds come from our backtest (Nov 28, 2026). Trades on this page are look-backs at historical prices, not real trading.</div>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (sel) => document.querySelector(sel);
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) { if (k == null || k === false) continue; e.append(k.nodeType ? k : document.createTextNode(String(k))); }
+    return e;
+  }
+  function s(tag, attrs, ...kids) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+    for (const k of kids.flat()) if (k) e.append(k);
+    return e;
+  }
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("hva2-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("hva2-" + k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  // ---------- forecasters (fixed colour slot + shape) ----------
+  const AI = [
+    { id: "opus", label: "Opus 5.5", shape: "circle", color: "--s-opus" },
+    { id: "fable", label: "Fable 5.2", shape: "square", color: "--s-fable" },
+    { id: "carbon", label: "Gemini 4 Carbon", shape: "diamond", color: "--s-carbon" },
+    { id: "sol", label: "GPT-6.2 Sol", shape: "tri", color: "--s-sol" },
+    { id: "astra", label: "GPT-6.2 Astra", shape: "tridown", color: "--s-astra" },
+  ];
+  const WHO = Object.fromEntries([...AI,
+    { id: "avg", label: "AI average", shape: "ring", color: "--ink" },
+    { id: "sw1", label: "Opus panel · round 1", shape: "bar1", color: "--s-swarm" },
+    { id: "sw3", label: "Opus panel · round 3", shape: "bar", color: "--s-swarm" }].map((m) => [m.id, m]));
+  const DOMAINS = ["美国政治/选举", "国际选举", "科技/AI", "加密货币", "文化/娱乐", "地缘/国际", "体育", "宏观/金融市场"];
+  const CATNAME = { "全部": "Trending", "美国政治/选举": "US politics", "国际选举": "World elections", "科技/AI": "Tech & AI", "加密货币": "Crypto", "文化/娱乐": "Culture", "地缘/国际": "Geopolitics", "体育": "Sports", "宏观/金融市场": "Macro" };
+  const GLYPH = {
+    "美国政治/选举": "M4 11h16v9H4z M8 11V4h8v7 M10 7h4",
+    "国际选举": "M12 4a8 8 0 100 16a8 8 0 100-16z M4 12h16 M12 4c3.2 3 3.2 13 0 16 M12 4c-3.2 3-3.2 13 0 16",
+    "科技/AI": "M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4",
+    "加密货币": "M12 4a8 8 0 100 16a8 8 0 100-16z M9.5 8h3.5a2 2 0 010 4H9.5 M9.5 12h4a2 2 0 010 4h-4 M9.5 7.5v9",
+    "文化/娱乐": "M8 5l11 7-11 7z",
+    "地缘/国际": "M6 21V4 M6 4h11l-2.5 4 2.5 4H6",
+    "体育": "M8 4h8v5a4 4 0 01-8 0z M8 6H5a3 3 0 003 4 M16 6h3a3 3 0 01-3 4 M12 13v4 M9 20h6",
+    "宏观/金融市场": "M5 20v-6 M10 20V8 M15 20v-8 M20 20V5",
+    clock: "M12 4a8 8 0 100 16a8 8 0 100-16z M12 8v4.5l3 2",
+    versus: "M4 8h11 M11 4l4 4-4 4 M20 16H9 M13 12l-4 4 4 4",
+    split: "M12 3v6 M12 9l-6 6v5 M12 9l6 6v5",
+    target: "M12 4a8 8 0 100 16a8 8 0 100-16z M12 8a4 4 0 100 8a4 4 0 100-8z M12 11.6v.8",
+    tiles: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+    twins: "M9 6a6 6 0 100 12a6 6 0 100-12z M15 6a6 6 0 100 12a6 6 0 100-12z",
+  };
+  const CPLAB = { "-24": "24h before the jump", "-1": "1h before the jump", "2": "2h after the jump", pre: "Before the jump" };
+  const CPS = { "-24": "T−24h", "-1": "T−1h", "2": "T+2h" };
+
+  function marker(shape, cls, x, y, r) {
+    r = r || 4.5; const c = "mk " + cls;
+    switch (shape) {
+      case "square": return s("rect", { x: x - r * 0.9, y: y - r * 0.9, width: r * 1.8, height: r * 1.8, rx: 1, class: c });
+      case "diamond": return s("path", { d: `M${x} ${y - r * 1.3}L${x + r * 1.3} ${y}L${x} ${y + r * 1.3}L${x - r * 1.3} ${y}Z`, class: c });
+      case "tri": return s("path", { d: `M${x} ${y - r * 1.35}L${x + r * 1.25} ${y + r * 0.9}L${x - r * 1.25} ${y + r * 0.9}Z`, class: c });
+      case "tridown": return s("path", { d: `M${x} ${y + r * 1.35}L${x + r * 1.25} ${y - r * 0.9}L${x - r * 1.25} ${y - r * 0.9}Z`, class: c });
+      case "ring": return s("circle", { cx: x, cy: y, r: r * 0.85, class: "c-avg" });
+      case "bar": return s("rect", { x: x - r * 1.5, y: y - r * 0.6, width: r * 3, height: r * 1.2, rx: 1.5, class: c });
+      case "bar1": return s("rect", { x: x - r * 1.5, y: y - r * 0.6, width: r * 3, height: r * 1.2, rx: 1.5, class: "c-sw1" });
+      default: return s("circle", { cx: x, cy: y, r: r, class: c });
+    }
+  }
+  function swatch(id, size) {
+    size = size || 14;
+    if (id === "human") return s("svg", { width: 18, height: 12, "aria-hidden": "true" }, s("line", { x1: 1, y1: 6, x2: 17, y2: 6, class: "l-human" }));
+    const w = WHO[id];
+    const shape = s("svg", { width: size + 4, height: size, "aria-hidden": "true" }, marker(w.shape, "c-" + id, (size + 4) / 2, size / 2, size * 0.29));
+    // vendor mark (official app icon) next to the chart shape, so the shape still keys the charts
+    if (VENDOR[id]) return h("span", { class: "sw" }, h("img", { class: "vlogo", src: `logos/${VENDOR[id]}.png`, alt: VENDOR_NAME[VENDOR[id]] }), shape);
+    return shape;
+  }
+  const VENDOR = { opus: "claude", fable: "claude", carbon: "gemini", sol: "chatgpt", astra: "chatgpt" };
+  const VENDOR_NAME = { claude: "Anthropic", gemini: "Google", chatgpt: "OpenAI" };
+  function glyph(domain, px) {
+    return s("svg", { width: px || 22, height: px || 22, viewBox: "0 0 24 24", "aria-hidden": "true" },
+      s("path", { d: GLYPH[domain] || GLYPH["地缘/国际"], fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  }
+  function gauge(p) {
+    const r = 24, cx = 30, cy = 30, a = Math.PI * (1 - (p == null ? 0 : p));
+    const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+    const g = s("svg", { width: 60, height: 36, viewBox: "0 0 60 36", "aria-hidden": "true" },
+      s("path", { d: `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`, class: "gauge-track" }));
+    if (p != null && p > 0.002) g.append(s("path", { d: `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`, class: "gauge-val" + (p < 0.5 ? " low" : "") }));
+    g.append(s("text", { x: cx, y: cy - 2, "text-anchor": "middle", class: "gauge-txt", text: pct(p) }));
+    return g;
+  }
+
+  const pct = (p) => p == null ? "—" : (p < 0.01 || p > 0.99) ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%";
+  const cents = (p) => p == null ? "—" : (p < 0.01 || p > 0.99) ? (p * 100).toFixed(1) + "¢" : Math.round(p * 100) + "¢";
+  const tick = (p) => (p < 0.01 || p > 0.99) ? p : Math.round(p * 100) / 100; // the whole-cent price shown on the buttons
+  const noCents = (p) => p == null ? "—" : (p < 0.01 || p > 0.99) ? ((1 - p) * 100).toFixed(1) + "¢" : (100 - Math.round(p * 100)) + "¢";
+  const sgn = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d == null ? 3 : d);
+  const money = (v) => (v > 0 ? "+$" : v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const brier = (p, o) => (p - o) * (p - o);
+  const median = (a) => { const b = [...a].sort((x, y) => x - y); const n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+  function vol(v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + "M shares traded" : v >= 1e3 ? (v / 1e3).toFixed(1) + "k shares traded" : Math.round(v) + " shares traded"; }
+  function utc(iso, addH) {
+    const d = new Date(new Date(iso).getTime() + (addH || 0) * 3600e3);
+    return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCDate()}, ${String(d.getUTCHours()).padStart(2, "0")}:00 UTC`;
+  }
+  function resPill(o) { return h("span", { class: "res " + (o ? "yes" : "no") }, o ? "✓ Resolved YES" : "✕ Resolved NO"); }
+  // AI trades at the crowd price when it disagrees by ≥1pp; $100 stake, prices clamped to 1–99¢.
+  function trade(pAI, hp, o) {
+    if (pAI == null || hp == null || Math.abs(pAI - hp) < 0.01) return { side: null, pnl: 0 };
+    const q = Math.min(0.99, Math.max(0.01, tick(hp)));
+    if (pAI > hp) return { side: "yes", price: q, pnl: o ? 100 * (1 / q - 1) : -100 };
+    return { side: "no", price: 1 - q, pnl: o ? -100 : 100 * (1 / (1 - q) - 1) };
+  }
+
+  // ---------- tooltip ----------
+  const tip = $("#tip");
+  function showTip(x, y, head, rows) {
+    tip.replaceChildren(h("div", { class: "th", text: head }), ...rows.map((r) => h("div", { class: "tr" },
+      r.key ? h("span", { class: "key", style: `background:var(${r.key})` }) : h("span"), h("b", { text: r.v }), h("span", { text: r.l }))));
+    tip.hidden = false;
+    const w = tip.offsetWidth, hh = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > window.innerWidth - 8) left = x - w - 14;
+    if (top + hh > window.innerHeight - 8) top = y - hh - 14;
+    tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+
+  // ---------- state ----------
+  let SUM, MKTS = [], BYID = {}, EVENTS = [];
+  let cp = store.get("cp", -1), dom = store.get("dom", "全部"), sortBy = store.get("sort", "swing"), query = "";
+  let slice = String(cp), homeScroll = 0;
+  let mState = null;
+
+  const cpOf = (m, hrs) => m.cps.find((c) => c.h === hrs);
+  function lead(m, hrs) { const c = cpOf(m, hrs); if (!c || c.hp == null || c.avg == null) return null; return brier(c.avg, m.out) - brier(c.hp, m.out); }
+  function verdictText(m, hrs) {
+    const l = lead(m, hrs);
+    return l == null ? "no crowd price" : Math.abs(l) < 0.01 ? "tie" : l > 0 ? "crowd closer" : "AI closer";
+  }
+
+  // ---------- chart (shared by featured card and market page) ----------
+  function drawChart(box, m, opt) {
+    const [x0, x1] = opt.range; const span = x1 - x0;
+    const W = Math.max(280, box.clientWidth), H = opt.height;
+    const mg = { l: 6, r: 42, t: 24, b: 26 };
+    const X = (t) => mg.l + (t - x0) / span * (W - mg.l - mg.r), Y = (p) => mg.t + (1 - p) * (H - mg.t - mg.b);
+    const g = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `${m.q}: crowd price and AI odds` });
+    [0, 0.25, 0.5, 0.75, 1].forEach((p) => {
+      g.append(s("line", { x1: mg.l, x2: W - mg.r, y1: Y(p), y2: Y(p), class: p === 0 ? "g-axis" : "g-line" }));
+      g.append(s("text", { x: W - mg.r + 8, y: Y(p) + 4, class: "t-tick", text: Math.round(p * 100) + "%" }));
+    });
+    const ticks = span > 30 ? [-48, -36, -24, -12, 0, 6] : span > 10 ? [-24, -18, -12, -6, 0, 6] : [-6, -4, -2, 0, 2, 4, 6];
+    ticks.filter((t) => t >= x0 && t <= x1).forEach((t) => g.append(s("text", { x: X(t), y: H - 7, "text-anchor": t === x0 ? "start" : t === x1 ? "end" : "middle", class: "t-tick", text: t === 0 ? "jump" : (t > 0 ? "+" : "−") + Math.abs(t) + "h" })));
+    const cps = m.cps.filter((c) => c.h >= x0 && c.h <= x1);
+    cps.forEach((c) => {
+      g.append(s("line", { x1: X(c.h), x2: X(c.h), y1: mg.t - 4, y2: H - mg.b, class: "g-axis" }));
+      const close = span <= 30;
+      g.append(s("text", { x: X(c.h) + (c.h === -1 && !close ? -3 : c.h === 2 && !close ? 3 : 0), y: mg.t - 9,
+        "text-anchor": c.h === -1 && !close ? "end" : c.h === 2 && !close ? "start" : "middle", class: "t-cp", text: CPS[c.h] }));
+    });
+    const pts = m.h.filter((d) => d[0] >= x0 && d[0] <= x1);
+    if (pts.length) {
+      g.append(s("path", { d: pts.map((d, i) => `${i ? "L" : "M"}${X(d[0]).toFixed(1)} ${Y(d[1]).toFixed(1)}`).join(""), class: "l-human" }));
+      const last = pts[pts.length - 1];
+      g.append(marker("circle", "c-human", X(last[0]), Y(last[1]), 4));
+    }
+    const present = AI.filter((a) => m.cps.some((c) => c.f[a.id]));
+    const step = Math.min(7, Math.max(4, (X(2) - X(-1)) / (present.length + 2)));
+    cps.forEach((c) => {
+      present.forEach((a, i) => { const f = c.f[a.id]; if (f) g.append(marker(a.shape, "c-" + a.id, X(c.h) + (i - (present.length - 1) / 2) * step, Y(f[0]), 4.5)); });
+      if (c.sw) {
+        const x = X(c.h) + ((present.length + 1) / 2 + 0.6) * step;
+        g.append(s("line", { x1: x, x2: x, y1: Y(Math.max(...c.sw.r3)), y2: Y(Math.min(...c.sw.r3)), class: "l-swarm" }));
+        g.append(marker("bar", "c-sw3", x, Y(median(c.sw.r3)), 4.5));
+      }
+    });
+    const xh = s("line", { x1: 0, x2: 0, y1: mg.t, y2: H - mg.b, class: "xhair", visibility: "hidden" });
+    const hit = s("rect", { x: mg.l, y: 0, width: W - mg.l - mg.r, height: H, fill: "transparent" });
+    g.append(xh, hit);
+    const hours = pts.map((d) => d[0]); let cur = null;
+    function readout(hr, cx, cy) {
+      const p = pts.find((d) => d[0] === hr); if (!p) return; cur = hr;
+      xh.setAttribute("x1", X(hr)); xh.setAttribute("x2", X(hr)); xh.setAttribute("visibility", "visible");
+      const rows = [{ v: pct(p[1]), l: "Crowd", key: "--s-human" }];
+      const c = m.cps.find((c) => Math.abs(c.h - hr) <= (span > 10 ? 1 : 0));
+      if (c) {
+        present.forEach((a) => { if (c.f[a.id]) rows.push({ v: pct(c.f[a.id][0]), l: a.label, key: a.color }); });
+        if (c.sw) rows.push({ v: pct(median(c.sw.r3)), l: "Opus panel · round 3", key: "--s-swarm" });
+        if (c.h !== hr && c.hp != null) rows[0].l = `Crowd (${pct(c.hp)} at ${CPS[c.h]})`;
+      }
+      const b = g.getBoundingClientRect();
+      showTip(cx != null ? cx : b.left + X(hr) * b.width / W, cy != null ? cy : b.top + Y(p[1]) * b.height / H, (c ? "near " + CPS[c.h] + " · " : "") + utc(m.onset, hr), rows);
+    }
+    hit.addEventListener("pointermove", (e) => {
+      const b = g.getBoundingClientRect(); const t = ((e.clientX - b.left) * W / b.width - mg.l) / (W - mg.l - mg.r) * span + x0;
+      let best = hours[0]; hours.forEach((x) => { if (Math.abs(x - t) < Math.abs(best - t)) best = x; });
+      if (best != null) readout(best, e.clientX, e.clientY);
+    });
+    hit.addEventListener("pointerleave", () => { hideTip(); xh.setAttribute("visibility", "hidden"); });
+    if (box.tabIndex >= 0) {
+      box.onkeydown = (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault(); let i = hours.indexOf(cur); if (i < 0) i = hours.length - 1;
+        i = Math.max(0, Math.min(hours.length - 1, i + (e.key === "ArrowRight" ? 1 : -1))); readout(hours[i]);
+      };
+      box.onfocus = () => { if (hours.length) readout(cur != null ? cur : hours[hours.length - 1]); };
+      box.onblur = () => { hideTip(); xh.setAttribute("visibility", "hidden"); };
+    }
+    box.replaceChildren(g);
+  }
+  function legendFor(m, hrs) {
+    const c = cpOf(m, hrs) || {}; const f = c.f || {};
+    const items = [h("span", null, swatch("human"), "Crowd ", h("b", { class: "num", text: pct(c.hp) }))];
+    AI.forEach((a) => { if (m.cps.some((x) => x.f[a.id])) items.push(h("span", null, swatch(a.id), a.label + " ", h("b", { class: "num", text: f[a.id] ? pct(f[a.id][0]) : "—" }))); });
+    if (m.cps.some((x) => x.sw)) items.push(h("span", null, swatch("sw3"), "Opus panel ", h("b", { class: "num", text: c.sw ? pct(median(c.sw.r3)) : "—" })));
+    return items;
+  }
+  function numsFor(m, hrs, big) {
+    const c = cpOf(m, hrs) || {}; const c0 = cpOf(m, -24);
+    const d = c.hp != null && c0 && c0.hp != null && hrs !== -24 ? Math.round((c.hp - c0.hp) * 100) : null;
+    return [h("span", { class: "bignum hum" }, h("b", { class: "num", style: big ? "font-size:34px" : null, text: pct(c.hp) }), h("span", { text: "Crowd" }),
+        d ? h("span", { class: "delta " + (d > 0 ? "up" : "down"), text: (d > 0 ? "▲ " : "▼ ") + Math.abs(d) + " pts vs. 24h earlier" }) : null),
+      h("span", { class: "bignum" }, h("b", { class: "num", style: big ? "font-size:34px" : null, text: pct(c.avg) }), h("span", { text: "AI average" })),
+      h("span", { class: "tag" }, CPLAB[hrs])];
+  }
+
+  // ---------- nav ----------
+  function renderCats() {
+    const counts = {}; EVENTS.forEach((e) => { counts[e.dom] = (counts[e.dom] || 0) + 1; });
+    const btn = (d) => h("button", { type: "button", class: "cat", "aria-pressed": String(d === dom),
+      onclick: () => { dom = d; store.set("dom", d); renderCats(); if (location.hash) location.hash = ""; renderGrid(); } },
+      d === "全部" ? s("svg", { width: 15, height: 15, viewBox: "0 0 16 16", "aria-hidden": "true" }, s("path", { d: "M1.5 11.5l4.5-4.5 3 3 5.5-5.5 M10.5 4.5h4v4", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" })) : null,
+      CATNAME[d] || d);
+    $("#cats").replaceChildren(btn("全部"), h("span", { class: "cat-sep", "aria-hidden": "true" }), ...DOMAINS.filter((d) => counts[d]).map(btn));
+  }
+  function renderCpSel() { document.querySelectorAll("#cpsel button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.cp === cp))); }
+
+  // ---------- home: intro + the differences ----------
+  const r100 = (x) => Math.round(x * 100);
+  function renderIntro() {
+    const I = SUM.insights;
+    const kp = ["-24", "-1", "2"].map((k) => { const a = I.speed.ai.find((x) => String(x[0]) === k), w = I.h2h[k];
+      return h("div", { class: "card kpi" }, h("div", { class: "t", text: CPLAB[k] }),
+        h("div", { class: "v" }, h("span", null, h("b", { class: "num hb", text: a[2].toFixed(3) }), "Crowd"),
+          h("span", null, h("b", { class: "num", text: a[1].toFixed(3) }), "AI average"), h("span", { text: "Brier, lower is better" })),
+        h("div", { class: "s num", text: `Crowd closer ${w.human} times, AI closer ${w.ai}, tied ${w.tie}` })); });
+    $("#intro").replaceChildren(
+      h("div", { class: "muted", style: "font-weight:700;font-size:12.5px", text: `Backtest · ${SUM.n_markets} resolved markets · ${SUM.n_checkpoints} checkpoints · 5 AI models` }),
+      h("h1", { text: "Can AI see a turning point coming?" }),
+      h("p", { text: "There is plenty of work on AI forecasting, and most of it asks ordinary questions. Few studies test the moments that matter most: sudden, major shifts, when a market moves 15+ points within hours. Those are hard to backtest fairly, because searching after the fact surfaces the answer. We used Epochal's time-gated web archive to send 5 frontier models back to just before 168 Polymarket turning points, gave them only the pages archived by then, and compared them with the market price at the same hour." }),
+      h("div", { class: "intro-links" }, h("a", { href: "#method", text: "Method: how we sent AI back in time →" }), h("a", { href: "#board", text: "Full scoreboard →" })),
+      h("div", { class: "kpis" }, kp));
+  }
+  function insCard(icon, title, stats, viz, legend, text, src) {
+    return h("div", { class: "card ins" }, h("div", { class: "ins-h" }, h("div", { class: "icon" }, glyph(icon)), h("h3", { text: title })),
+      h("div", { class: "ins-stat" }, stats), viz, legend, h("p", { text: text }), h("div", { class: "src", text: src }));
+  }
+  const st2 = (v, l, hum) => h("span", null, h("b", { class: "num" + (hum ? " hb" : ""), text: v }), l);
+  const legItem = (cls, l) => h("span", null, h("i", { class: "sq", style: `background:var(${cls})` }), l);
+  function hoverLayer(g, x, y, w, hgt, pick) {
+    const hit = s("rect", { x, y, width: w, height: hgt, fill: "transparent" });
+    hit.addEventListener("pointermove", (e) => { const r = pick(e, g); if (r) showTip(e.clientX, e.clientY, r[0], r[1]); else hideTip(); });
+    hit.addEventListener("pointerleave", hideTip);
+    g.append(hit);
+  }
+  function vizSpeed(I) {
+    const W = 320, H = 150, x0 = -48, x1 = 6, L = 34, R = 10, X = (t) => L + (t - x0) / (x1 - x0) * (W - L - R), Y = (b) => 10 + (1 - b / 0.4) * (H - 34);
+    const g = s("svg", { class: "viz", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Crowd Brier score hour by hour, and the AI average at three checkpoints" });
+    [0, 0.1, 0.2, 0.3, 0.4].forEach((b) => { g.append(s("line", { x1: L, x2: W - R, y1: Y(b), y2: Y(b), class: b ? "g-line" : "g-axis" }));
+      if (b % 0.2 < 1e-9 || b === 0.4) g.append(s("text", { x: L - 6, y: Y(b) + 4, "text-anchor": "end", class: "t-tick", text: b.toFixed(1) })); });
+    [-48, -24, 0, 6].forEach((t) => g.append(s("text", { x: X(t), y: H - 6, "text-anchor": t === -48 ? "start" : t === 6 ? "end" : "middle", class: "t-tick", text: t === 0 ? "jump" : (t > 0 ? "+" : "−") + Math.abs(t) + "h" })));
+    g.append(s("line", { x1: X(0), x2: X(0), y1: 6, y2: H - 24, class: "g-axis" }));
+    g.append(s("path", { d: I.speed.human.map((d, i) => `${i ? "L" : "M"}${X(d[0]).toFixed(1)} ${Y(d[1]).toFixed(1)}`).join(""), class: "l-human" }));
+    I.speed.ai.forEach((d) => { g.append(s("line", { x1: X(d[0]), x2: X(d[0]), y1: Y(d[2]), y2: Y(d[1]), class: "l-pair" })); g.append(marker("ring", "", X(d[0]), Y(d[1]), 5.5)); });
+    hoverLayer(g, L, 0, W - L - R, H - 20, (e) => {
+      const b = g.getBoundingClientRect(), t = ((e.clientX - b.left) * W / b.width - L) / (W - L - R) * (x1 - x0) + x0;
+      let best = I.speed.human[0]; I.speed.human.forEach((d) => { if (Math.abs(d[0] - t) < Math.abs(best[0] - t)) best = d; });
+      const rows = [{ v: best[1].toFixed(3), l: `Crowd (${best[2]} markets)`, key: "--s-human" }];
+      const a = I.speed.ai.find((d) => Math.abs(d[0] - best[0]) <= 1); if (a) rows.push({ v: a[1].toFixed(3), l: "AI average", key: "--ink-2" });
+      return [best[0] === 0 ? "The jump hour" : `${Math.abs(best[0])}h ${best[0] < 0 ? "before" : "after"} the jump · Brier`, rows];
+    });
+    return g;
+  }
+  function vizBars(rows, W) { // rows: [label, [[value, total, cls, text?], ...]]
+    const L = 74, rowH = 30, H = rows.length * rowH; W = W || 320;
+    const g = s("svg", { class: "viz", viewBox: `0 0 ${W} ${H}`, role: "img" });
+    rows.forEach(([lab, segs, tipRows], i) => { const y = i * rowH + 4, tot = segs.reduce((a, x) => a + x[0], 0); let x = L;
+      g.append(s("text", { x: 0, y: y + 15, class: "t-cp", text: lab }));
+      segs.forEach(([v, cls, txt, dark]) => { const w = v / tot * (W - L); if (w <= 0) return;
+        g.append(s("rect", { x: x + 1, y, width: Math.max(1, w - 2), height: 21, rx: 4, class: cls }));
+        if (w > 30) g.append(s("text", { x: x + w / 2, y: y + 15, "text-anchor": "middle", class: "t-in" + (dark ? " dark" : ""), text: txt }));
+        x += w; });
+      if (tipRows) { const hit = s("rect", { x: L, y, width: W - L, height: 21, fill: "transparent" });
+        hit.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, lab, tipRows)); hit.addEventListener("pointerleave", hideTip); g.append(hit); }
+    });
+    return g;
+  }
+  function vizPairs(rows, max, fmt, dfmt) { // rows: [label, human, ai, n]
+    dfmt = dfmt || ((d) => sgn(d, 2));
+    const W = 320, L = 74, R = 46, rowH = 24, H = rows.length * rowH + 18, X = (v) => L + v / max * (W - L - R);
+    const g = s("svg", { class: "viz", viewBox: `0 0 ${W} ${H}`, role: "img" });
+    [0, max / 2, max].forEach((v) => { g.append(s("line", { x1: X(v), x2: X(v), y1: 0, y2: H - 16, class: v ? "g-line" : "g-axis" }), s("text", { x: X(v), y: H - 3, "text-anchor": "middle", class: "t-tick", text: fmt(v) })); });
+    rows.forEach(([lab, hv, av, n], i) => { const y = i * rowH + 12;
+      g.append(s("text", { x: 0, y: y + 4, class: "t-cp", text: lab }));
+      g.append(s("line", { x1: X(hv), x2: X(av), y1: y, y2: y, class: "l-pair" }));
+      g.append(marker("circle", "c-human", X(hv), y, 4.5), marker("ring", "", X(av), y, 5));
+      g.append(s("text", { x: W, y: y + 4, "text-anchor": "end", class: "t-tick", text: dfmt(av - hv) }));
+      const hit = s("rect", { x: 0, y: y - 11, width: W, height: rowH - 2, fill: "transparent" });
+      hit.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, `${lab}${n ? ` · ${n} checkpoints` : ""}`, [{ v: fmt(hv), l: "Crowd", key: "--s-human" }, { v: fmt(av), l: "AI", key: "--ink-2" }]));
+      hit.addEventListener("pointerleave", hideTip); g.append(hit); });
+    return g;
+  }
+  function renderInsights() {
+    const I = SUM.insights, A = Object.fromEntries(I.speed.ai.map((d) => [d[0], d]));
+    const hm1 = I.speed.human.find((d) => d[0] === -1), hp2 = I.speed.human.find((d) => d[0] === 2);
+    const w1 = I.h2h["-1"], sd = I.side["-1"], D = I.disagree, C = I.confidence, doms = I.domains, S = I.similar;
+    const legHA = h("div", { class: "minileg" }, legItem("--s-human", "Crowd closer"), legItem("--grid", "Tie"), legItem("--ink-2", "AI closer"));
+    // swarm: spread between the five agents and accuracy, round 1 vs round 3
+    const sw = MKTS.flatMap((m) => m.cps.filter((c) => c.sw));
+    const spread = (a) => { const mu = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - mu) ** 2, 0) / a.length); };
+    const sd1 = sw.length ? sw.reduce((a, c) => a + spread(c.sw.r1), 0) / sw.length * 100 : 0, sd3 = sw.length ? sw.reduce((a, c) => a + spread(c.sw.r3), 0) / sw.length * 100 : 0;
+    const bsw = (id) => { const r = SUM.board.find((x) => x.id === id); return r && r.slices["-1"] ? r.slices["-1"].ai.toFixed(3) : "—"; };
+    const pairMean = (id) => { const ps = S.pairs.filter((p) => p.a === id || p.b === id); return ps.reduce((a, p) => a + p.r, 0) / ps.length; };
+    const simRows = AI.map((a) => { const wh = S.with_human.find((x) => x.a === a.id); return [a.label.replace("Gemini 4 ", "").replace("GPT-6.2 ", "GPT "), wh ? wh.r : 0, pairMean(a.id), wh ? wh.n : 0]; });
+    const best = doms[0], worst = doms[doms.length - 1];
+    $("#insights").replaceChildren(
+      insCard("clock", "When the price moves, who catches up first?",
+        [st2(hp2[1].toFixed(3), "crowd", true), st2(A[2][1].toFixed(3), "AI"), h("span", { text: "Brier 2h after the jump" })],
+        vizSpeed(I), h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd, hourly"), h("span", null, swatch("avg", 12), "AI average, three checkpoints")),
+        `Once the jump starts, the crowd price closes in on the outcome within 1–2 hours: Brier falls from ${hm1[1].toFixed(3)} an hour before to ${hp2[1].toFixed(3)} two hours after. AI can only read news that has already been archived, so two hours after it is still at ${A[2][1].toFixed(3)}, about ${Math.round(A[2][1] / hp2[1])} times the crowd. Before the jump both sides miss, but the crowd stays ahead.`,
+        `${hp2[2]} markets, from 48h before to 6h after the jump`),
+      insCard("versus", "At the same hour, who is closer to the outcome?",
+        [st2(String(w1.human), "crowd closer", true), st2(String(w1.ai), "AI closer"), h("span", { text: "1h before the jump" })],
+        vizBars(["-24", "-1", "2"].map((k) => { const v = I.h2h[k]; return [CPS[k], [[v.human, "a-hum", String(v.human)], [v.tie, "a-tie", String(v.tie), true], [v.ai, "a-ai", String(v.ai)]],
+          [{ v: String(v.human), l: "Crowd closer", key: "--s-human" }, { v: String(v.tie), l: "Tie (within 1 point)" }, { v: String(v.ai), l: "AI closer", key: "--ink-2" }]]; })),
+        legHA,
+        `Whose probability ended closer to the final outcome (0 or 100%)? The crowd wins more often at all three checkpoints. Calling the side of 50% an hour before the jump, the crowd was right ${r100(sd.human)}% of the time and AI ${r100(sd.ai)}%.`,
+        `${w1.n} markets per checkpoint`),
+      insCard("split", "When they disagree, who is right?",
+        [st2(String(D.human), "crowd closer", true), st2(String(D.ai), "AI closer")],
+        vizBars([["Gap ≥10 pts", [[D.human, "a-hum", `Crowd closer ${D.human}`], [D.ai, "a-ai", `AI closer ${D.ai}`]],
+          [{ v: String(D.human), l: "Crowd closer", key: "--s-human" }, { v: String(D.ai), l: "AI closer", key: "--ink-2" }]]]),
+        null,
+        `Of ${D.n_pre} checkpoints before the jump, ${D.n} had the two sides 10+ points apart (${I.gap["-1"]} points on average an hour before). In those, the crowd was closer ${(D.human / Math.max(1, D.ai)).toFixed(1)} times as often as AI. In ${D.ai_higher} of them, AI was more bullish on YES than the market.`,
+        `T−24h and T−1h, ${D.n_pre} checkpoints`),
+      insCard("target", "AI commits more often, and misses more",
+        [st2(`${r100(C.human.hit)}%`, "crowd right", true), st2(`${r100(C.ai.hit)}%`, "AI right"), h("span", { text: "when they say ≥80% or ≤20%" })],
+        vizPairs([["Commits", C.human.share, C.ai.share, D.n_pre], ["Right", C.human.hit, C.ai.hit, 0]], 1, (v) => r100(v) + "%", (d) => (d > 0 ? "+" : "−") + Math.abs(r100(d)) + " pts"),
+        h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd"), h("span", null, swatch("avg", 12), "AI average")),
+        `Before the jump, AI says 80%+ or 20%- more often (${r100(C.ai.share)}% vs ${r100(C.human.share)}%), but those confident calls were right only ${r100(C.ai.hit)}% of the time (${C.ai.n} calls), against ${r100(C.human.hit)}% for the crowd (${C.human.n}). AI's confidence doesn't match its accuracy.`,
+        `${D.n_pre} checkpoints before the jump`),
+      insCard("tiles", "Which topics can AI keep up on?",
+        [st2(CATNAME[best.dom] || best.dom, "ties"), st2(CATNAME[worst.dom] || worst.dom, "widest gap")],
+        vizPairs(doms.map((d) => [CATNAME[d.dom] || d.dom, d.human, d.ai, d.n]), 0.4, (v) => v.toFixed(2)),
+        h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd Brier"), h("span", null, swatch("avg", 12), "AI average Brier"), h("span", { text: "difference on the right" })),
+        `In ${CATNAME[best.dom] || best.dom}, AI roughly matches the crowd (${best.human.toFixed(3)} vs ${best.ai.toFixed(3)}). The widest gap is ${CATNAME[worst.dom] || worst.dom} (${worst.human.toFixed(3)} vs ${worst.ai.toFixed(3)}), where the crowd absorbs live information like polls and vote counts fastest.`,
+        "Checkpoints before the jump, grouped by topic; topics with fewer than 6 checkpoints are left out"),
+      insCard("twins", "The AIs agree with each other, not with the crowd",
+        [st2(S.ai_ai_mean.toFixed(2), "AI–AI"), st2(S.ai_human_mean.toFixed(2), "AI–crowd", true), h("span", { text: "mean correlation" })],
+        vizPairs(simRows.map((r) => [r[0], r[1], r[2], r[3]]), 1, (v) => v.toFixed(1)),
+        h("div", { class: "minileg" }, h("span", null, swatch("human"), "correlation with the crowd"), h("span", null, swatch("avg", 12), "mean correlation with the other AIs")),
+        `Models from different labs give very similar numbers and differ from the crowd, so averaging several AIs barely helps. When 5 Opus agents each read half the documents and discussed for 3 rounds, their spread shrank from ${sd1.toFixed(1)} to ${sd3.toFixed(1)} points and Brier went ${bsw("sw1")} → ${bsw("sw3")}: no more accurate.`,
+        `Checkpoints before the jump; panel experiment on ${sw.length} T−1h checkpoints`));
+  }
+  function closer(m, c) {
+    if (!c || c.hp == null || c.avg == null) return null;
+    const eh = Math.abs(c.hp - m.out), ea = Math.abs(c.avg - m.out);
+    return Math.abs(eh - ea) <= 0.01 ? "tie" : eh < ea ? "human" : "ai";
+  }
+  function duel(m, c) {
+    const win = closer(m, c);
+    const tile = (who, p, lab, sw) => { const err = p == null ? null : r100(Math.abs(p - m.out));
+      return h("div", { class: "duel-t " + who + (win === who ? " win" : "") }, h("small", null, sw, lab), h("b", { class: "num", text: pct(p) }),
+        h("span", { class: "dt-note", text: p == null ? "no data" : win === who ? `✓ closer, off by ${err} pts` : win === "tie" ? `tie, off by ${err} pts` : `off by ${err} pts` })); };
+    return h("div", { class: "duel" }, tile("human", c.hp, "Crowd price", swatch("human")), tile("ai", c.avg, "AI average", swatch("avg", 12)), truth(m, c));
+  }
+  function truth(m, c) { // 0–100% line: where each side stood, and which end the market settled on
+    const W = 300, X = (p) => 8 + p * (W - 16);
+    const g = s("svg", { viewBox: `0 0 ${W} 36`, role: "img", "aria-label": `Crowd ${pct(c.hp)}, AI average ${pct(c.avg)}, resolved ${m.out ? "YES" : "NO"}` });
+    g.append(s("line", { x1: X(0), x2: X(1), y1: 11, y2: 11, class: "g-axis" }));
+    g.append(s("circle", { cx: X(m.out), cy: 11, r: 7, class: m.out ? "dot-yes" : "dot-no" }));
+    g.append(s("text", { x: X(0) - 6, y: 32, class: m.out ? "t-tick" : "t-cp", text: m.out ? "0%" : "0% · resolved NO" }),
+      s("text", { x: X(1) + 6, y: 32, "text-anchor": "end", class: m.out ? "t-cp" : "t-tick", text: m.out ? "resolved YES · 100%" : "100%" }));
+    AI.forEach((a) => { if (c.f && c.f[a.id]) g.append(marker(a.shape, "c-" + a.id, X(c.f[a.id][0]), 11, 3.3)); });
+    if (c.hp != null) g.append(s("rect", { x: X(c.hp) - 2, y: 2, width: 4, height: 18, rx: 2, class: "c-human" }));
+    if (c.avg != null) g.append(marker("ring", "", X(c.avg), 11, 5));
+    return h("div", { class: "truth" }, g);
+  }
+  function eventCard(e) {
+    const ms = e.ms; const main = ms[0];
+    if (ms.length === 1) {
+      const m = main; const c = cpOf(m, cp) || {};
+      return h("a", { class: "card ecard", href: "#m-" + m.id },
+        h("div", { class: "ecard-h" }, h("div", { class: "icon" }, glyph(m.dom)), h("h3", { text: m.q }), resPill(m.out)),
+        duel(m, c),
+        h("div", { class: "ecard-f" }, h("span", { class: "num", text: c.hp != null && c.avg != null ? `${CPS[cp]} · ${Math.abs(r100(c.avg - c.hp))} pts apart` : CPS[cp] }),
+          h("span", { class: "num", text: vol(m.vol) })));
+    }
+    const sorted = [...ms].sort((a, b) => ((cpOf(b, cp) || {}).hp || 0) - ((cpOf(a, cp) || {}).hp || 0));
+    const shown = sorted.slice(0, 3);
+    return h("a", { class: "card ecard", href: "#m-" + main.id },
+      h("div", { class: "ecard-h" }, h("div", { class: "icon" }, glyph(e.dom)), h("h3", { text: e.ev })),
+      h("div", null, h("div", { class: "orow", style: "border-top:0;padding-top:0" },
+          h("span", { class: "muted", style: "font-size:11.5px;font-weight:600", text: "Outcome" }), h("span", { class: "muted", style: "font-size:11.5px;font-weight:600", text: "Crowd" }),
+          h("span", { class: "muted", style: "font-size:11.5px;font-weight:600", text: "AI" }), h("span", { class: "muted", style: "font-size:11.5px;font-weight:600", text: "Result" })),
+        shown.map((m) => { const c = cpOf(m, cp) || {}; const w = closer(m, c);
+          return h("div", { class: "orow" }, h("span", { class: "ol", text: m.lab }), h("span", { class: "hp num" + (w === "human" ? " closer" : ""), text: pct(c.hp) }),
+            h("span", { class: "ap num" + (w === "ai" ? " closer" : "") }, swatch("avg", 12), pct(c.avg)), h("span", { class: m.out ? "ok" : "bad", title: m.out ? "Resolved YES" : "Resolved NO", text: m.out ? "✓" : "✕" })); })),
+      ms.length > 3 ? h("div", { class: "more", text: `${ms.length - 3} more outcomes` }) : null,
+      (() => { const ws = ms.map((m) => closer(m, cpOf(m, cp))); const nh = ws.filter((x) => x === "human").length, na = ws.filter((x) => x === "ai").length;
+        return h("div", { class: "ecard-f" }, h("span", { class: "who", text: `${ms.length} markets: crowd closer in ${nh}, AI in ${na}` }), h("span", { class: "num", text: vol(e.vol) })); })());
+  }
+  function filteredEvents() {
+    const q = query.trim().toLowerCase();
+    const list = EVENTS.filter((e) => (dom === "全部" || e.dom === dom) && (!q || e.ev.toLowerCase().includes(q) || e.ms.some((m) => m.q.toLowerCase().includes(q))));
+    const key = {
+      swing: (e) => -Math.abs(e.ms[0].swing || 0), vol: (e) => -e.vol, new: (e) => -new Date(e.ms[0].onset).getTime(),
+      aimiss: (e) => { const l = lead(e.ms[0], cp); return l == null ? 9 : -l; }, aiwin: (e) => { const l = lead(e.ms[0], cp); return l == null ? 9 : l; },
+    }[sortBy];
+    return list.sort((a, b) => key(a) - key(b));
+  }
+  function renderGrid() {
+    const list = filteredEvents();
+    $("#gridtitle").textContent = (dom === "全部" ? "All markets" : CATNAME[dom] || dom) + (query.trim() ? `: “${query.trim()}”` : "");
+    $("#count").textContent = `${list.length} events · ${list.reduce((a, e) => a + e.ms.length, 0)} markets`;
+    $("#grid").replaceChildren(...(list.length ? list.map(eventCard) : [h("div", { class: "empty", text: "No markets match. Try another category or clear the search." })]));
+  }
+  // who wins when, plus four case studies (two crowd wins, two AI wins)
+  const CASES = [
+    { id: "6935440", side: "h", tag: "Crowd wins · sudden scandal",
+      text: "After the scandal broke, the market held about 37% on an exit right up to the jump. The models leaned on “loyal board, Trump's backing, no successor” and gave 24–36% an hour before. Huang announced his exit." },
+    { id: "562828", side: "h", tag: "Crowd wins · election night",
+      text: "Would Democrats take both chambers? The models anchored on published forecasts (Senate around 60–65%), while the crowd priced the wave as results came in. Two hours after the jump the crowd was at 99% and AI still at 59%." },
+    { id: "6680422", side: "a", tag: "AI wins · the fine print",
+      text: "The crowd read the $9M projection and paid 87%. All 5 models noticed that figure included Thursday, while the market only counts Friday to Sunday, and gave 3–10%. Resolved NO." },
+    { id: "942117", side: "a", tag: "AI wins · reading the count",
+      text: "With the Democrat up 86 votes, the crowd went to 90%. All 5 models saw that the uncounted ballots sat mostly in Republican-leaning counties and gave 20–38%. Resolved NO." },
+  ];
+  function wwRow(w, verdict) {
+    const tie = w.n - w.ai - w.human, pc = (v) => Math.round(100 * v / w.n);
+    const seg = (cls, v, lab) => v > 0 ? h("span", { class: cls, style: `flex:${v}`, title: `${lab}: ${v}` }, pc(v) >= 12 ? `${lab} ${pc(v)}%` : "") : null;
+    return h("div", { class: "ww-row" },
+      h("div", { class: "top" }, h("b", { text: w.en }), h("small", { class: "num", text: `${w.n} checkpoints` })),
+      h("div", { class: "stack", role: "img", "aria-label": `Crowd closer ${pc(w.human)}%, tie ${pc(tie)}%, AI closer ${pc(w.ai)}%` },
+        seg("h", w.human, "Crowd closer"), seg("t", tie, "Tie"), seg("a", w.ai, "AI closer")),
+      h("div", { class: "bot" }, h("span", { class: "num", text: `Mean Brier: crowd ${w.b_human.toFixed(3)} · AI ${w.b_ai.toFixed(3)}` }), verdict ? h("b", { text: verdict, style: /even|similar/.test(verdict) ? "color:var(--ink-2)" : null }) : null));
+  }
+  function renderWhoWins() {
+    const W = Object.fromEntries(SUM.insights.when.map((w) => [w.key, w]));
+    const aiVerdict = (k) => k === "confident" ? (W[k].b_ai < W[k].b_human - 0.01 ? "AI's average error is lower" : "similar") : k === "moving" ? (W[k].ai > W[k].human ? "AI closer more often" : "similar") : "about even";
+    $("#whowins").replaceChildren(
+      h("div", null, h("div", { class: "seclabel", text: "When the crowd wins, and when AI wins" }),
+        h("div", { class: "muted", style: "font-size:12.5px;margin-top:2px", text: "“Closer” means the probability ended nearer the final outcome; within 1 point is a tie. These are descriptive splits, not causal claims." })),
+      h("div", { class: "ww-cols" },
+        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "The crowd wins on fast news, big disagreements and sudden shocks" }), ["gap15", "uspol", "post", "quiet"].map((k) => wwRow(W[k]))),
+        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "AI wins or ties when the answer hides in the rules and the numbers" }), ["confident", "moving", "thin", "culture"].map((k) => wwRow(W[k], aiVerdict(k))))),
+      h("div", { class: "cases" }, CASES.map((cs) => { const m = BYID[cs.id]; if (!m) return null; const c = cpOf(m, -1) || {};
+        return h("a", { class: "card case", href: "#m-" + m.id },
+          h("div", { class: "tagline" }, h("span", { class: "who-tag " + cs.side, text: cs.tag }), resPill(m.out)),
+          h("h3", { text: m.q }),
+          duel(m, c),
+          h("p", { text: cs.text }),
+          h("span", { class: "more-link", text: "See the price path and every model's reasoning →" })); })));
+  }
+  function renderHome() { renderIntro(); renderInsights(); renderWhoWins(); renderGrid(); }
+
+  // ---------- market page ----------
+  function renderMarket(m) {
+    if (!mState || mState.m !== m) mState = { m, range: store.get("range", "all"), tab: store.get("tab2", "cmp"), cfilter: "all" };
+    const e = EVENTS.find((x) => x.cl === m.cl);
+    $("#m-crumbs").replaceChildren(h("button", { type: "button", onclick: () => { location.hash = ""; }, text: "← Markets" }), h("span", { text: "·" }),
+      h("span", { text: CATNAME[m.dom] || m.dom }), h("span", { text: "·" }), h("span", { text: m.ev }));
+    $("#m-icon").replaceChildren(glyph(m.dom, 30));
+    $("#m-q").textContent = m.q;
+    $("#m-meta").replaceChildren(resPill(m.out), h("span", { class: "num", text: vol(m.vol) }), h("span", { text: "Jump at " + utc(m.onset) }),
+      m.end ? h("span", { text: "Closes " + utc(m.end) }) : null, h("span", { class: "num", text: `${pct(m.p0)} → ${pct(m.p1)} within 72h` }));
+    $("#m-nums").replaceChildren(...numsFor(m, cp, true));
+    $("#m-legend").replaceChildren(...legendFor(m, cp));
+    document.querySelectorAll("#m-ranges button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === mState.range)));
+    drawMarketChart();
+    renderTabs();
+    renderTrade();
+    const sibs = e.ms.filter((x) => x.id !== m.id);
+    $("#m-sibs").replaceChildren(...(sibs.length ? [h("div", { class: "seclabel", style: "margin-top:28px", text: "Other markets in this event" }),
+      h("div", { class: "sibs" }, sibs.map((x) => { const c = cpOf(x, cp) || {};
+        return h("a", { class: "sib", href: "#m-" + x.id }, h("span", { text: x.lab === x.q ? x.q : `${x.lab}` }),
+          h("span", { class: "num" }, h("span", { class: "hp", text: pct(c.hp) }), h("span", { class: "muted", text: " crowd · AI " + pct(c.avg) })),
+          h("span", { class: x.out ? "ok" : "bad", text: x.out ? "✓" : "✕" })); }))] : []));
+  }
+  function drawMarketChart() {
+    const r = { all: [-48, 6], "24": [-26, 6], "6": [-6, 6] }[mState.range];
+    drawChart($("#m-chart"), mState.m, { range: r, height: window.innerWidth < 640 ? 260 : 330 });
+  }
+  function renderTabs() {
+    const { m } = mState;
+    const nWhy = m.cps.reduce((a, c) => a + Object.keys(c.f).length, 0);
+    document.querySelectorAll("#m-tabs button").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.t === mState.tab));
+      if (b.dataset.t === "why") b.textContent = `AI reasoning (${nWhy})`;
+    });
+    const p = $("#m-panel");
+    if (mState.tab === "rules") p.replaceChildren(h("p", { class: "rules", lang: "en", text: m.rules || "No rules text." }));
+    else if (mState.tab === "board") p.replaceChildren(quoteBoard(m));
+    else if (mState.tab === "cmp") p.replaceChildren(...compare(m));
+    else p.replaceChildren(...discussion(m));
+  }
+  function compare(m) {
+    const ws = m.cps.map((c) => closer(m, c)), nh = ws.filter((x) => x === "human").length, na = ws.filter((x) => x === "ai").length;
+    const out = [h("p", { class: "cmp-sum", text: `Resolved ${m.out ? "YES" : "NO"}. Across ${m.cps.length} checkpoints, the crowd was closer ${nh} times and the AI average ${na} times${ws.includes("tie") ? ", the rest tied" : ""}.` })];
+    m.cps.forEach((c) => {
+      const ps = AI.filter((a) => c.f[a.id]).map((a) => c.f[a.id][0]);
+      const range = ps.length > 1 ? `; the ${ps.length} models ranged ${pct(Math.min(...ps))}–${pct(Math.max(...ps))}` : "";
+      const w = closer(m, c);
+      const eh = c.hp == null ? null : r100(Math.abs(c.hp - m.out)), ea = c.avg == null ? null : r100(Math.abs(c.avg - m.out));
+      const said = c.hp == null || c.avg == null ? "One side has no data." : w === "tie" ? `Both about equally close: crowd off by ${eh} pts, AI by ${ea}.` :
+        `${w === "human" ? "The crowd" : "AI"} was closer: crowd off by ${eh} pts, AI by ${ea}.`;
+      const note = c.nd === 0 ? "AI found no documents at this checkpoint." : c.flag === "pm" ? `AI read ${c.nd} documents, including leftover prediction-market pages.` : `AI read ${c.nd} documents.`;
+      out.push(h("div", { class: "cmp-row" }, h("div", { class: "when" }, h("b", { text: CPLAB[c.h] }), h("small", { text: utc(c.t) })),
+        h("div", null, duel(m, c), h("p", { text: `Crowd ${pct(c.hp)}, AI average ${pct(c.avg)}${range}. ${said} ${note}` }))));
+    });
+    return out;
+  }
+  function discussion(m) {
+    const f = mState.cfilter;
+    const chips = h("div", { class: "c-filter" }, ...["all", ...m.cps.map((c) => String(c.h))].map((k) => h("button", { type: "button", class: "tag",
+      style: k === f ? "background:var(--ink);color:var(--surface);cursor:pointer;border:0" : "cursor:pointer;border:0",
+      onclick: () => { mState.cfilter = k; renderTabs(); } }, k === "all" ? "All checkpoints" : CPLAB[k])));
+    const out = [chips];
+    const cps = m.cps.filter((c) => f === "all" || String(c.h) === f);
+    cps.forEach((c) => {
+      if (c.nd === 0) out.push(h("div", { class: "flag" }, "⚠ ", h("span", { text: `${CPS[c.h]}: no documents were found, so AI had only the question and its background knowledge.` })));
+      if (c.flag === "pm") out.push(h("div", { class: "flag" }, "⚠ ", h("span", { text: `${CPS[c.h]}: the leak audit found leftover prediction-market pages here, so AI may have seen the crowd's price indirectly.` })));
+    });
+    const list = h("div");
+    cps.forEach((c) => {
+      AI.forEach((a) => { const x = c.f[a.id]; if (!x) return;
+        list.append(h("div", { class: "comment" }, h("div", { class: "avatar" }, swatch(a.id, 16)),
+          h("div", null, h("div", { class: "c-head" }, h("b", { text: a.label }),
+            h("span", { class: "tag num", text: `says ${pct(x[0])}` }), h("span", { class: "when", text: `${CPS[c.h]} · ${utc(c.t)} · read ${c.nd} docs · Brier ${brier(x[0], m.out).toFixed(3)}` })),
+            h("p", { lang: "en", text: x[1] })))); });
+      if (c.sw) list.append(h("div", { class: "comment" }, h("div", { class: "avatar" }, swatch("sw3", 16)),
+        h("div", null, h("div", { class: "c-head" }, h("b", { text: "Opus panel (5 agents × 3 rounds)" }), h("span", { class: "tag num", text: `median ${pct(median(c.sw.r3))}` }), h("span", { class: "when", text: CPS[c.h] })),
+          h("p", { text: `Round 1: ${c.sw.r1.map(pct).join(", ")}; round 3: ${c.sw.r3.map(pct).join(", ")}. Discussion narrowed the spread; the median barely moved.` }))));
+    });
+    if (!list.children.length) list.append(h("p", { class: "muted", text: "No AI odds at this checkpoint." }));
+    out.push(list);
+    return out;
+  }
+  function rowsFor(m) {
+    const rows = [{ id: "human", label: "Crowd (market price)", get: (c) => c.hp }];
+    AI.forEach((a) => { if (m.cps.some((c) => c.f[a.id])) rows.push({ id: a.id, label: a.label, get: (c) => c.f[a.id] ? c.f[a.id][0] : null }); });
+    rows.push({ id: "avg", label: "AI average", get: (c) => c.avg });
+    if (m.cps.some((c) => c.sw)) {
+      rows.push({ id: "sw1", label: "Opus panel · round 1", get: (c) => c.sw ? median(c.sw.r1) : null });
+      rows.push({ id: "sw3", label: "Opus panel · round 3", get: (c) => c.sw ? median(c.sw.r3) : null });
+    }
+    return rows;
+  }
+  function quoteBoard(m) {
+    const rows = rowsFor(m), best = {};
+    m.cps.forEach((c) => { let b = Infinity, who = null; rows.forEach((r) => { const p = r.get(c); if (p == null) return; const sc = brier(p, m.out); if (sc < b - 1e-9) { b = sc; who = r.id; } }); best[c.h] = who; });
+    return h("div", { class: "tscroll" }, h("table", null,
+      h("thead", null, h("tr", null, h("th", { text: "Forecaster" }), m.cps.map((c) => h("th", null, CPLAB[c.h], h("small", { text: utc(c.t) }))))),
+      h("tbody", null, rows.map((r) => h("tr", null,
+        h("td", null, h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-weight:600" }, swatch(r.id), r.label)),
+        m.cps.map((c) => { const p = r.get(c); return h("td", { class: "qcell num" }, p == null ? h("span", { class: "muted", text: "—" }) :
+          [h("b", { text: pct(p) }), best[c.h] === r.id ? h("span", { class: "best", text: "Best" }) : null, h("small", { text: "Brier " + brier(p, m.out).toFixed(3) })]); }))))));
+  }
+  function renderTrade() {
+    const { m } = mState; const c = cpOf(m, cp) || cpOf(m, -1) || m.cps[0];
+    const orders = AI.filter((a) => c.f[a.id]).map((a) => ({ a, p: c.f[a.id][0], t: trade(c.f[a.id][0], c.hp, m.out) }));
+    const total = orders.reduce((x, o) => x + o.t.pnl, 0);
+    if (mState.side !== "yes" && mState.side !== "no") mState.side = "yes";
+    if (!(mState.amt >= 0)) mState.amt = 100;
+    const calcBox = h("div", { class: "calc", "aria-live": "polite" });
+    const inp = h("input", { id: "amt", type: "number", min: "0", step: "1", inputmode: "decimal", value: String(mState.amt),
+      oninput: (e) => { const v = parseFloat(e.target.value); mState.amt = isFinite(v) && v >= 0 ? v : 0; fillCalc(calcBox, m, c); } });
+    const chip = (lab, f) => h("button", { type: "button", onclick: () => { mState.amt = f(mState.amt); inp.value = String(mState.amt); fillCalc(calcBox, m, c); } }, lab);
+    $("#m-trade").replaceChildren(
+      h("div", { class: "trade-h" }, h("div", { class: "icon" }, glyph(m.dom)), h("b", { text: m.lab === m.q ? "Trade on AI odds" : m.lab })),
+      h("div", { class: "trade-tabs", role: "group", "aria-label": "Checkpoint" }, m.cps.map((x) => h("button", { type: "button", "aria-pressed": String(x.h === c.h),
+        onclick: () => { cp = x.h; store.set("cp", cp); renderCpSel(); renderMarket(m); } }, CPS[x.h]))),
+      h("div", { class: "yn", role: "group", "aria-label": "Which side to buy at the crowd price" },
+        h("button", { type: "button", class: "yes", "aria-pressed": String(mState.side === "yes"), onclick: () => { mState.side = "yes"; renderTrade(); } }, "Yes ", h("span", { class: "num", text: cents(c.hp) })),
+        h("button", { type: "button", class: "no", "aria-pressed": String(mState.side === "no"), onclick: () => { mState.side = "no"; renderTrade(); } }, "No ", h("span", { class: "num", text: noCents(c.hp) }))),
+      h("div", { class: "amt" }, h("label", { for: "amt" }, "Amount", h("small", { text: "Bought at the crowd price then" })), h("div", { class: "amt-in" }, "$", inp)),
+      h("div", { class: "chipsrow" }, chip("+$10", (a) => a + 10), chip("+$100", (a) => a + 100), chip("+$1000", (a) => a + 1000), chip("Clear", () => 0)),
+      calcBox,
+      h("div", { class: "orders" },
+        h("div", { class: "orders-h" }, h("span", { text: "AI odds and trades ($100 each)" }), h("span", { text: "After resolution" })),
+        orders.length ? orders.map((o) => h("div", { class: "ord" }, swatch(o.a.id),
+          h("div", { class: "nm" }, o.a.label, h("small", { class: "num", text: `says ${pct(o.p)}` })),
+          o.t.side ? h("span", { class: "act " + o.t.side, text: `Buy ${o.t.side === "yes" ? "Yes" : "No"} @${cents(o.t.price)}` }) : h("span", { class: "act none", text: "No trade" }),
+          h("span", { class: "pnl num " + (o.t.pnl > 0 ? "up" : o.t.pnl < 0 ? "down" : "zero"), text: o.t.side ? money(o.t.pnl) : "—" }))) :
+          h("p", { class: "muted", text: "No AI odds at this checkpoint." }),
+        orders.length ? h("div", { class: "trade-sum" }, h("span", { text: "Total" }), h("span", { class: "pnl num " + (total > 0 ? "up" : total < 0 ? "down" : "zero"), text: money(total) })) : null),
+      h("p", { class: "trade-note", text: `Look-back at ${utc(c.t)}: AI buys Yes when it is above the market price and No when below, prices clamped to 1¢–99¢. Not real trading.` }));
+    fillCalc(calcBox, m, c);
+    $("#m-resolve").replaceChildren(h("div", { class: "big " + (m.out ? "yes" : "no"), text: m.out ? "✓" : "✕" }),
+      h("div", null, h("b", { text: m.out ? "Resolved YES" : "Resolved NO" }), h("div", { class: "muted", style: "font-size:12.5px", text: `At this checkpoint: ${verdictText(m, c.h)} (crowd vs AI average)` })));
+  }
+
+  function fillCalc(box, m, c) {
+    const side = mState.side, amt = mState.amt;
+    if (c.hp == null) { box.replaceChildren(h("div", null, h("span", { class: "k", text: "No crowd price at this checkpoint." }))); return; }
+    const yc = Math.min(0.99, Math.max(0.01, tick(c.hp))), price = side === "yes" ? yc : 1 - yc;
+    const shares = amt / price, won = side === "yes" ? m.out === 1 : m.out === 0, pnl = won ? shares - amt : -amt;
+    const row = (k, v) => h("div", null, h("span", { class: "k", text: k }), h("b", { class: "num", text: v }));
+    box.replaceChildren(
+      row("Price", cents(price)),
+      row("Shares", shares.toLocaleString("en-US", { maximumFractionDigits: 1 })),
+      row(`If it resolves ${side === "yes" ? "YES" : "NO"}`, "Payout $" + shares.toLocaleString("en-US", { maximumFractionDigits: 2 })),
+      h("div", null, h("span", { class: "k", text: `Resolved ${m.out ? "YES" : "NO"}, so this trade made` }),
+        h("b", { class: "tot num pnl " + (pnl > 0 ? "up" : pnl < 0 ? "down" : "zero"), text: money(pnl) })));
+  }
+
+  // ---------- board page ----------
+  const XD = [-0.08, 0.24], XT = [-0.05, 0, 0.05, 0.10, 0.15, 0.20];
+  function renderBoardPage() {
+    document.querySelectorAll("#slice button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === slice)));
+    const s1 = SUM.board.filter((r) => AI.some((a) => a.id === r.id) && r.slices["-1"]);
+    const tie = s1.filter((r) => r.slices["-1"].lo <= 0).map((r) => WHO[r.id].label), lose = s1.filter((r) => r.slices["-1"].lo > 0).map((r) => WHO[r.id].label);
+    $("#thesis").textContent = `Bottom line: none of the 5 AI models significantly beats the crowd. One hour before the jump, ${tie.join(", ")} ties the crowd and ${lose.join(", ")} trail; 24h before and 2h after, the crowd leads by more.`;
+    const board = $("#board"); board.replaceChildren();
+    const rows = SUM.board.filter((r) => r.slices[slice]); const strips = [];
+    rows.forEach((r) => {
+      const v = r.slices[slice], w = WHO[r.id];
+      const ver = v.hi < 0 ? "AI significantly better" : v.lo > 0 ? "Crowd significantly better" : "Statistical tie";
+      const strip = h("div", { class: "strip" });
+      const row = h("div", { class: "brow", tabindex: "0", "aria-label": `${w.label}: AI ${v.ai.toFixed(3)}, crowd ${v.human.toFixed(3)}, difference ${sgn(v.diff)}, ${ver}` },
+        h("div", { class: "bname" }, swatch(r.id), h("div", null, h("span", { text: w.label }), " ", h("small", { class: "num", text: `n=${v.n}` }), h("br"), h("span", { class: "verdict", text: ver }))),
+        strip, h("div", { class: "bval num" }, h("b", { text: sgn(v.diff) }), h("small", { text: `[${sgn(v.lo)}, ${sgn(v.hi)}]` })));
+      const tr = () => [{ v: v.ai.toFixed(3), l: w.label + " Brier", key: w.color }, { v: v.human.toFixed(3), l: "Crowd Brier", key: "--s-human" }, { v: sgn(v.diff), l: `difference [${sgn(v.lo)}, ${sgn(v.hi)}]` }, { v: String(v.n), l: "checkpoints" }];
+      row.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, CPLAB[slice], tr()));
+      row.addEventListener("pointerleave", hideTip);
+      row.addEventListener("focus", () => { const b = row.getBoundingClientRect(); showTip(b.left + b.width / 2, b.bottom - 6, CPLAB[slice], tr()); });
+      row.addEventListener("blur", hideTip);
+      board.append(row); strips.push([strip, r.id, v]);
+    });
+    const W = Math.max(160, strips[0] ? strips[0][0].clientWidth : 400), X = (v) => 8 + (v - XD[0]) / (XD[1] - XD[0]) * (W - 16);
+    strips.forEach(([el, id, v]) => {
+      const g = s("svg", { viewBox: `0 0 ${W} 30`, "aria-hidden": "true" });
+      XT.forEach((t) => g.append(s("line", { x1: X(t), x2: X(t), y1: 2, y2: 28, class: t === 0 ? "g-zero" : "g-line" })));
+      g.append(s("line", { x1: X(Math.max(XD[0], v.lo)), x2: X(Math.min(XD[1], v.hi)), y1: 15, y2: 15, class: "whisker" }));
+      g.append(marker(WHO[id].shape, "c-" + id, X(v.diff), 15, 5.5)); el.replaceChildren(g);
+    });
+    const ax = $("#axis"), W2 = Math.max(160, ax.clientWidth || W), X2 = (v) => 8 + (v - XD[0]) / (XD[1] - XD[0]) * (W2 - 16);
+    const a = s("svg", { viewBox: `0 0 ${W2} 40`, "aria-hidden": "true" });
+    XT.forEach((t) => a.append(s("text", { x: X2(t), y: 13, "text-anchor": "middle", class: "t-tick", text: t === 0 ? "0" : sgn(t, 2) })));
+    a.append(s("text", { x: X2(0) - 8, y: 32, "text-anchor": "end", class: "t-cp", text: "← AI better" }), s("text", { x: X2(0) + 8, y: 32, "text-anchor": "start", class: "t-cp", text: "crowd better →" }));
+    ax.replaceChildren(a);
+    const wins = rows.filter((r) => r.slices[slice].hi < 0).map((r) => WHO[r.id].label), ties = rows.filter((r) => r.slices[slice].lo <= 0 && r.slices[slice].hi >= 0).map((r) => WHO[r.id].label);
+    $("#boardnote").textContent = `${CPLAB[slice]}: ` + (wins.length ? `${wins.join(", ")} significantly beat the crowd. ` : "No AI significantly beats the crowd. ") + (ties.length ? `Tied with the crowd: ${ties.join(", ")}. ` : "") + "Rows use different samples (see n), so don't compare rows directly.";
+    const cols = ["-24", "-1", "2", "pre"];
+    $("#boardtable").replaceChildren(h("thead", null, h("tr", null, h("th", { text: "Forecaster" }), cols.map((c) => h("th", { text: CPLAB[c] })))),
+      h("tbody", null, SUM.board.map((r) => h("tr", null, h("td", null, h("b", { text: WHO[r.id].label })),
+        cols.map((c) => { const v = r.slices[c]; return h("td", { class: "num" }, v ? [h("div", { text: `${sgn(v.diff)} [${sgn(v.lo)}, ${sgn(v.hi)}]` }), h("small", { text: `AI ${v.ai.toFixed(3)} · crowd ${v.human.toFixed(3)} · n=${v.n}` })] : "—"); })))));
+    renderPnl();
+  }
+  function renderPnl() {
+    const cols = [-24, -1, 2];
+    const res = AI.map((a) => ({ a, by: cols.map((hh) => { let n = 0, pnl = 0, win = 0;
+      MKTS.forEach((m) => { const c = cpOf(m, hh); if (!c || !c.f[a.id] || c.hp == null) return; const t = trade(c.f[a.id][0], c.hp, m.out); if (!t.side) return; n++; pnl += t.pnl; if (t.pnl > 0) win++; });
+      return { n, pnl, win }; }) }));
+    $("#pnltable").replaceChildren(h("thead", null, h("tr", null, h("th", { text: "Model" }), cols.map((c) => h("th", { text: CPLAB[c] })))),
+      h("tbody", null, res.map((r) => h("tr", null, h("td", null, h("span", { style: "display:inline-flex;align-items:center;gap:6px;font-weight:600" }, swatch(r.a.id), r.a.label)),
+        r.by.map((v) => h("td", { class: "num" }, h("b", { class: "pnl " + (v.pnl > 0 ? "up" : v.pnl < 0 ? "down" : "zero"), style: "display:inline", text: money(v.pnl) }),
+          h("small", { text: `${v.n} trades, ${v.win} won · staked $${(v.n * 100).toLocaleString("en-US")}` })))))));
+  }
+
+  // ---------- routing ----------
+  function show(view) {
+    ["home", "board", "market", "method"].forEach((v) => { $("#v-" + v).hidden = v !== view; });
+    $("#nl-method").setAttribute("aria-current", view === "method" ? "page" : "false");
+    $("#nl-board").setAttribute("aria-current", view === "board" ? "page" : "false");
+  }
+  function route() {
+    hideTip();
+    const mt = /^#m-(\d+)$/.exec(location.hash);
+    const wasHome = !$("#v-home").hidden;
+    if (mt && BYID[mt[1]]) { if (wasHome) homeScroll = window.scrollY; show("market"); renderMarket(BYID[mt[1]]); window.scrollTo(0, 0); }
+    else if (location.hash === "#method") { if (wasHome) homeScroll = window.scrollY; show("method"); window.scrollTo(0, 0); }
+    else if (location.hash === "#board") { if (wasHome) homeScroll = window.scrollY; show("board"); slice = String(cp); renderBoardPage(); window.scrollTo(0, 0); }
+    else { show("home"); renderHome(); if (!wasHome) requestAnimationFrame(() => window.scrollTo(0, homeScroll)); }
+  }
+
+  // ---------- wire up ----------
+  document.querySelectorAll("#cpsel button").forEach((b) => b.addEventListener("click", () => {
+    cp = +b.dataset.cp; store.set("cp", cp); renderCpSel();
+    if (!$("#v-home").hidden) renderHome(); else if (!$("#v-market").hidden) renderMarket(mState.m); else { slice = String(cp); renderBoardPage(); }
+  }));
+  document.querySelectorAll("#slice button").forEach((b) => b.addEventListener("click", () => { slice = b.dataset.s; renderBoardPage(); }));
+  document.querySelectorAll("#m-ranges button").forEach((b) => b.addEventListener("click", () => { mState.range = b.dataset.r; store.set("range", mState.range); renderMarket(mState.m); }));
+  document.querySelectorAll("#m-tabs button").forEach((b) => b.addEventListener("click", () => { mState.tab = b.dataset.t; store.set("tab2", mState.tab); renderTabs(); }));
+  $("#sort").value = sortBy;
+  $("#sort").addEventListener("change", (e) => { sortBy = e.target.value; store.set("sort", sortBy); renderGrid(); });
+  $("#q").addEventListener("input", (e) => { query = e.target.value; if (location.hash) location.hash = ""; else renderGrid(); });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
+    if (!$("#v-market").hidden) drawMarketChart(); else if (!$("#v-board").hidden) renderBoardPage(); }, 120); });
+  window.addEventListener("hashchange", route);
+  window.addEventListener("scroll", hideTip, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    const t = e.target; if (e.key !== "/" || e.metaKey || e.ctrlKey || (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) return;
+    e.preventDefault(); $("#q").focus();
+  });
+
+  Promise.all([fetch("summary.json").then((r) => r.json()), fetch("markets.json").then((r) => r.json())]).then(([sum, mk]) => {
+    SUM = sum; MKTS = mk; BYID = Object.fromEntries(mk.map((m) => [m.id, m]));
+    const by = {}; mk.forEach((m) => { (by[m.cl] = by[m.cl] || []).push(m); });
+    EVENTS = Object.values(by).map((ms) => { ms.sort((a, b) => (b.anchor - a.anchor)); return { cl: ms[0].cl, ev: ms[0].ev, dom: ms[0].dom, ms, vol: ms.reduce((a, m) => a + m.vol, 0) }; });
+    if (![-24, -1, 2].includes(cp)) cp = -1;
+    if (!DOMAINS.includes(dom)) dom = "全部";
+    renderCpSel(); renderCats(); route();
+  }).catch(() => { $("#grid").replaceChildren(h("div", { class: "empty", text: "Data failed to load. Please refresh." })); });
+})();
+</script>
+</body>
+</html>
