@@ -57,7 +57,7 @@
                 <p class="hero-sub">Research Scientist, ByteDance Seed</p>
 
                 <p>
-                    Rui-Jie Zhu received a B.S. from UESTC and a Ph.D. from UC Santa Cruz in 2026, advised by
+                    Rui-Jie Zhu received a B.S. from UESTC in 2023 and a Ph.D. from UC Santa Cruz in 2026, advised by
                     <a href="https://ncg.ucsc.edu/jason-eshraghian-bio/">Jason K. Eshraghian</a>, and is now a
                     Research Scientist at <a class="seed-link" href="https://seed.bytedance.com/en/"><img src="images/bytedance-seed-logo.png" alt="ByteDance Seed logo">ByteDance Seed</a>. Before joining full-time, he was a Research Intern
                     at Seed from 2024, focused on pre-training.
@@ -83,7 +83,7 @@
                 <a class="fig-link" href="https://ouro-llm.github.io/" tabindex="-1"><div class="fig" data-fig="ouro" role="img" aria-label="A token passes through the same shared block four times, then exits with 8B-scale quality."></div></a>
                 <div class="thread-text">
                     <p class="thread-kicker"><span>01</span> Looped language models</p>
-                    <h3><a href="https://ouro-llm.github.io/">Same weights, more thinking</a></h3>
+                    <h3><a href="https://ouro-llm.github.io/">Ouro, the pretrained looped LM</a></h3>
                     <p>Ouro is an open-source looped language model. It runs one 2.6B block four times and reaches the quality of an 8B-scale industrial model. I led it end to end, from infrastructure to post-training.</p>
                     <p class="thread-meta">2025 · 4.6×10<sup>23</sup> FLOPs · 2.6B × 4 · open weights</p>
                     <p class="thread-links"><a class="arrow thread-go" href="https://ouro-llm.github.io/">Read the page</a><a class="arrow" href="https://arxiv.org/abs/2510.25741">Paper</a><a class="arrow" href="https://arxiv.org/abs/2512.24617">Dynamic Large Concept Models</a></p>
@@ -94,7 +94,7 @@
                 <a class="fig-link" href="/research/linear-attention/" tabindex="-1"><div class="fig" data-fig="linear-attention" role="img" aria-label="As tokens arrive, the softmax KV cache keeps growing while the linear-attention state stays the same size."></div></a>
                 <div class="thread-text">
                     <p class="thread-kicker"><span>02</span> Linear attention</p>
-                    <h3><a href="/research/linear-attention/">Memory that doesn't grow</a></h3>
+                    <h3><a href="/research/linear-attention/">KV cache that doesn't grow</a></h3>
                     <p><b>Eliminate the KV cache.</b> Linear attention folds the past into a fixed-size state, so memory stays flat however long the sequence gets.</p>
                     <p class="thread-meta">RWKV · GSA · co-led a systematic study of hybrid linear attention</p>
                     <p class="thread-links"><a class="arrow thread-go" href="/research/linear-attention/">Read the story</a><a class="arrow" href="https://arxiv.org/abs/2507.06457">Hybrid linear attention</a><a class="arrow" href="https://arxiv.org/abs/2305.13048">RWKV</a><a class="arrow" href="https://arxiv.org/abs/2409.07146">GSA</a></p>
@@ -105,7 +105,7 @@
                 <a class="fig-link" href="/research/matmul-free/" tabindex="-1"><div class="fig" data-fig="matmul-free" role="img" aria-label="A weight matrix turns ternary, the multiplication sign disappears, and the output is computed with additions only."></div></a>
                 <div class="thread-text">
                     <p class="thread-kicker"><span>03</span> Matmul-free language models</p>
-                    <h3><a href="/research/matmul-free/">The multiplication disappears</a></h3>
+                    <h3><a href="/research/matmul-free/">Can we generate text without matrix multiplication?</a></h3>
                     <p>With ternary weights {−1, 0, +1}, every multiply in the dense layers becomes an add, a subtract, or a skip.</p>
                     <p class="thread-meta">2024 · 2×10<sup>21</sup> FLOPs · 2.7B params · 100B tokens</p>
                     <p class="thread-links"><a class="arrow thread-go" href="/research/matmul-free/">Read the story</a><a class="arrow" href="https://arxiv.org/abs/2406.02528">Matmul-free LM</a></p>
@@ -116,7 +116,7 @@
                 <a class="fig-link" href="/research/mga/" tabindex="-1"><div class="fig" data-fig="data" role="img" aria-label="A small model rewrites one raw document into four genre and audience variants, which then train a larger model."></div></a>
                 <div class="thread-text">
                     <p class="thread-kicker"><span>04</span> Pre-training data</p>
-                    <h3><a href="/research/mga/">Small models write the data big models learn from</a></h3>
+                    <h3><a href="/research/mga/">Weak-to-strong data synthesis</a></h3>
                     <p>With MGA, a small model reformulates raw text across genres and audiences, synthesizing the pre-training data that far larger models need. The small model teaches the large one, and the rewrites beat simply repeating raw data.</p>
                     <p class="thread-meta">2025 · pre-training data synthesis · ByteDance Seed</p>
                     <p class="thread-links"><a class="arrow thread-go" href="/research/mga/">Read the story</a><a class="arrow" href="https://arxiv.org/abs/2502.04235">MGA</a></p>
@@ -127,7 +127,7 @@
                 <a class="fig-link" href="/research/spikegpt/" tabindex="-1"><div class="fig" data-fig="spikegpt" role="img" aria-label="A brain neuron fires a spike, is abstracted into a leaky integrate-and-fire neuron, then five such neurons fire in turn to spell a sentence."></div></a>
                 <div class="thread-text">
                     <p class="thread-kicker"><span>05</span> Spiking language models</p>
-                    <h3><a href="/research/spikegpt/">Neurons that speak in spikes</a></h3>
+                    <h3><a href="/research/spikegpt/">Turning biological neurons into a language model</a></h3>
                     <p>SpikeGPT generates language with spiking neurons. It is where my obsession with efficient architectures began.</p>
                     <p class="thread-meta">2023 · 1×10<sup>19</sup> FLOPs · 216M params · 10B tokens</p>
                     <p class="thread-links"><a class="arrow thread-go" href="/research/spikegpt/">Read the story</a><a class="arrow" href="https://openreview.net/forum?id=gcf1anBL9e">SpikeGPT</a><a class="arrow" href="https://github.com/jeshraghian/snntorch">snnTorch</a><a class="arrow" href="https://github.com/fangwei123456/spikingjelly">SpikingJelly</a></p>
