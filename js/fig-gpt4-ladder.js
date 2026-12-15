@@ -1,5 +1,5 @@
 /* fig-gpt4-ladder.js
-   Thumbnail for "The real training FLOPs and scaling ladder of GPT-4" (/gpt4-scaling-ladder/).
+   Thumbnail for "Unveiling the training FLOPs and scaling ladder of GPT-4" (/gpt4-scaling-ladder/).
    Nine smaller OpenAI runs sit on one fitted law; the fit is extrapolated 14,160x
    further in compute, where GPT-4 lands. Data copied from the post (no invented values).
    Plain browser JS, no dependencies. Mounts on every [data-fig="gpt4-ladder"]. */

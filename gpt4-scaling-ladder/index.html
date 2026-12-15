@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The real training FLOPs and scaling ladder of GPT-4</title>
+<title>Unveiling the training FLOPs and scaling ladder of GPT-4</title>
 <meta name="description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
 <link rel="canonical" href="https://ridgerzhu.com/gpt4-scaling-ladder/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://ridgerzhu.com/gpt4-scaling-ladder/">
-<meta property="og:title" content="The real training FLOPs and scaling ladder of GPT-4">
+<meta property="og:title" content="Unveiling the training FLOPs and scaling ladder of GPT-4">
 <meta property="og:description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
 <meta property="og:image" content="https://ridgerzhu.com/gpt4-scaling-ladder/shots/og.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:image:alt" content="Chrome view-source of the GPT-4 chart notebook, with GPT-4&#x27;s raw compute value highlighted on line 207.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The real training FLOPs and scaling ladder of GPT-4">
+<meta name="twitter:title" content="Unveiling the training FLOPs and scaling ladder of GPT-4">
 <meta name="twitter:description" content="GPT-4&#x27;s training compute, 1.235 × 10²⁵ FLOP, decoded from the public source of OpenAI&#x27;s scaling chart, with the model ladder and an open-model comparison.">
 <meta name="twitter:image" content="https://ridgerzhu.com/gpt4-scaling-ladder/shots/og.jpg">
 <meta name="twitter:image:alt" content="Chrome view-source of the GPT-4 chart notebook, with GPT-4&#x27;s raw compute value highlighted on line 207.">
@@ -307,7 +307,7 @@ th:last-child, td:last-child { padding-right: 16px; }
 
   <header class="post-head">
     <p class="post-kicker">Independent analysis of public chart data</p>
-    <h1>The real training FLOPs and scaling ladder of GPT-4</h1>
+    <h1>Unveiling the training FLOPs and scaling ladder of GPT-4</h1>
     <p class="post-lede">OpenAI actually released the number; it was hiding in the source of their scaling chart.</p>
     <p class="origin">We were checking <a href="https://x.com/wenhaocha1/status/2124558946866245781" target="_blank" rel="noopener">Wenhao Chai's estimate</a> that GPT-4's scaling law has an irreducible loss of about 0.706. OpenAI's chart source answers it: the plotted fit uses E = 0.71 nats per token. The same source also contains GPT-4's training compute.</p>
     <p class="lede">GPT-4's training compute is 1.235 × 10²⁵ FLOP. The value sits in the public source of the scaling chart on OpenAI's GPT-4 page, next to the nine smaller models OpenAI used to predict GPT-4's loss. The source has no unit label. We read it as PF-days, the unit in which all nine smaller models decode exactly.</p>
