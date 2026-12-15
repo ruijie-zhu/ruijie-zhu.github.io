@@ -23,9 +23,12 @@ body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-Regular.css">
 <style>
 /* Layout: two-row market nav (brand + search / category tabs + checkpoint switch) → featured market beside a scoreboard rail
    → event card grid. Market view: chart column with rules / AI discussion tabs, and a sticky order-panel rail on the right. */
@@ -62,28 +65,6 @@ img { max-width: 100%; }
   --shadow-2: 0 6px 20px rgba(22, 32, 42, 0.10);
   --font: "Inter", -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --nav-h: 108px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1c2a38; --surface: #243546; --raised: #2d4054; --hover: #364c62; --ink: #f5f7fa; --ink-2: #c2ccd6; --muted: #8e9ba8;
-    --line: #33475b; --grid: #3a5066; --axis: #4b6278;
-    --accent: #3a77ff; --accent-ink: #ffffff; --accent-wash: rgba(58, 119, 255, 0.18);
-    --yes: #27b765; --yes-ink: #3ed183; --yes-wash: rgba(39, 183, 101, 0.16); --yes-wash-2: rgba(39, 183, 101, 0.28);
-    --no: #f0524f; --no-ink: #ff7b78; --no-wash: rgba(240, 82, 79, 0.16); --no-wash-2: rgba(240, 82, 79, 0.28);
-    --s-human: #3987e5; --s-opus: #d95926; --s-fable: #199e70; --s-carbon: #c98500; --s-sol: #d55181; --s-astra: #0ca30c; --s-swarm: #9085e9;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.35);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #1c2a38; --surface: #243546; --raised: #2d4054; --hover: #364c62; --ink: #f5f7fa; --ink-2: #c2ccd6; --muted: #8e9ba8;
-  --line: #33475b; --grid: #3a5066; --axis: #4b6278;
-  --accent: #3a77ff; --accent-ink: #ffffff; --accent-wash: rgba(58, 119, 255, 0.18);
-  --yes: #27b765; --yes-ink: #3ed183; --yes-wash: rgba(39, 183, 101, 0.16); --yes-wash-2: rgba(39, 183, 101, 0.28);
-  --no: #f0524f; --no-ink: #ff7b78; --no-wash: rgba(240, 82, 79, 0.16); --no-wash-2: rgba(240, 82, 79, 0.28);
-  --s-human: #3987e5; --s-opus: #d95926; --s-fable: #199e70; --s-carbon: #c98500; --s-sol: #d55181; --s-astra: #0ca30c; --s-swarm: #9085e9;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.35);
-  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -460,13 +441,26 @@ footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; b
 }
 @media (prefers-reduced-motion: reduce) { .ecard { transition: none; } }
 </style>
+<link rel="stylesheet" href="carbon-theme.css">
 
 </head>
 <body>
+<header class="shell">
+  <div class="shell-inner">
+    <a class="shell-name" href="/">Rui-Jie Zhu<span>朱芮捷</span></a>
+    <nav class="shell-nav" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/#research">Research</a>
+      <a href="/#blog" aria-current="page">Blog</a>
+      <a href="/#talks">Talks</a>
+      <a href="/publications">Publications</a>
+    </nav>
+  </div>
+</header>
 <header class="nav">
   <div class="wrap nav-top">
     <a class="brand" href="#" aria-label="Human vs AI Turning Points, home">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--ink)"></rect><circle cx="10.5" cy="14" r="5.2" fill="none" stroke="var(--surface)" stroke-width="2.2"></circle><rect x="13.5" y="8.2" width="9" height="11.6" rx="2.6" fill="none" stroke="var(--surface)" stroke-width="2.2"></rect></svg>
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#161616"></rect><circle cx="10.5" cy="14" r="5.2" fill="none" stroke="#ffffff" stroke-width="2"></circle><rect x="13.5" y="8.2" width="9" height="11.6" fill="none" stroke="#ffffff" stroke-width="2"></rect></svg>
       Human vs AI · Turning Points
     </a>
     <label class="search" for="q">
@@ -495,7 +489,7 @@ footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; b
     <div class="insights" id="insights"></div>
     <section class="whowins" id="whowins"></section>
     <div class="grid-head">
-      <div><div class="seclabel" id="gridtitle">All markets</div><div class="muted" style="font-size:12.5px;margin-top:2px">Each card compares the crowd price with the AI average at the same hour. The green box marks whichever ended closer to the outcome.</div></div>
+      <div><div class="seclabel" id="gridtitle">All markets</div><div class="muted" style="font-size:12.5px;margin-top:2px">Crowd vs AI average at the same hour; green marks whichever ended closer.</div></div>
       <div class="ctl">
         <span class="num" id="count"></span>
         <label for="sort">Sort
@@ -517,12 +511,12 @@ footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; b
   <div class="wrap board-wrap">
     <div>
       <h1>Crowd vs AI scoreboard</h1>
-      <p class="lede">168 resolved Polymarket markets with large price swings in Oct–Nov 2026. Each AI reads only news archived before the checkpoint, then gives a probability; the crowd side is the market price at the same hour. Scores are Brier, lower is better.</p>
+      <p class="lede">168 sudden Polymarket swings, Oct–Nov 2026. Brier score, lower is better.</p>
       <p class="lede" id="thesis" style="color:var(--ink);font-weight:600"></p>
     </div>
     <div class="card panel">
       <div class="panel-head">
-        <div><div class="seclabel">Brier difference (AI − crowd)</div><p>Left of the center line means AI was more accurate, right means the crowd was. Bars are 95% intervals resampled by event; a bar that crosses the line is a statistical tie.</p></div>
+        <div><div class="seclabel">Brier difference (AI − crowd)</div><p>Left of the line: AI more accurate. Bars are 95% intervals; crossing the line is a tie.</p></div>
         <div class="pill-tabs" id="slice" role="group" aria-label="Choose a checkpoint">
           <button type="button" data-s="-24">T−24h</button>
           <button type="button" data-s="-1">T−1h</button>
@@ -536,18 +530,15 @@ footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; b
       <details><summary>Show all numbers</summary><div class="tscroll" style="margin-top:10px"><table id="boardtable"></table></div></details>
     </div>
     <div class="card panel">
-      <div class="panel-head"><div><div class="seclabel">If the AI traded on its own odds</div><p>At each checkpoint the AI buys YES when its probability is above the market price and NO when it is below, $100 a trade, and we total the profit after resolution. Prices are clamped to 1¢–99¢ and gaps under 1 point are skipped. This is a look-back, not real trading.</p><p><b>Don't read the profit as proof that AI beats the market.</b> These markets were picked for large price swings after the fact, so betting against the price before the jump has a built-in edge, and a few cheap long shots that hit can carry the total. For accuracy, use the Brier differences above.</p></div></div>
+      <div class="panel-head"><div><div class="seclabel">If the AI traded on its own odds</div><p>AI buys YES above the market price and NO below, $100 a trade. A look-back, not real trading.</p><p><b>Not proof that AI beats the market:</b> these markets were picked for big swings after the fact.</p></div></div>
       <div class="tscroll"><table id="pnltable"></table></div>
     </div>
     <div class="card panel">
       <div class="seclabel" style="margin-bottom:8px">How to read this</div>
       <ul class="notes">
-        <li>Brier score is the mean of (probability − outcome)², where the outcome is 1 (YES) or 0 (NO). Always saying 50% scores 0.25.</li>
-        <li>AI documents come from Epochal's time-gated archive: only pages captured before the checkpoint, with prediction-market pages removed. Every forecast is a separate session with no tools and no real date.</li>
-        <li>The markets were chosen after the fact: all swung sharply within 72 hours and have resolved. They are harder than typical markets and not a random sample.</li>
-        <li>Coverage: Opus 5.5, Gemini 4 Carbon, GPT-6.2 Sol and GPT-6.2 Astra answered all 504 checkpoints; Fable 5.2 only the 339 checkpoints of the 113 main markets. Each row compares with the crowd on the same checkpoints.</li>
-        <li>The “Opus panel” is an experiment where 5 Opus analysts each read half of the documents and discussed for 3 rounds, run on 29 checkpoints 1h before the jump.</li>
-        <li>The leak audit found leftover prediction-market pages at 16 checkpoints (flagged on the market pages); removing them moves every model's difference by less than 0.003.</li>
+        <li>Brier = (probability − outcome)². Always saying 50% scores 0.25.</li>
+        <li>Markets were picked after the fact for big swings: harder than typical, not a random sample.</li>
+        <li>Fable 5.2 answered 339 checkpoints, the others 504; each row is scored on its own checkpoints.</li>
       </ul>
     </div>
   </div>
@@ -557,50 +548,42 @@ footer .wrap { padding-block: 18px 32px; color: var(--muted); font-size: 12px; b
   <div class="wrap method-wrap">
     <div>
       <h1>Method: sending AI back in time</h1>
-      <p class="lede">The question: right before a major price jump, if AI sees only the news available at that moment, does it judge as well as the market? Below, in order: how we chose markets, found documents, asked the models, scored them and checked for leakage.</p>
+      <p class="lede">How we chose markets, found documents, asked the models, scored them and checked for leaks.</p>
     </div>
     <ol class="steps">
       <li class="card step">
         <div class="step-n">1</div>
         <div>
-          <h2>Choosing markets: large swings pushed by many traders</h2>
-          <p>We filtered Polymarket markets from Oct 20 to Nov 27, 2026, step by step:</p>
+          <h2>Markets: big swings, many traders</h2>
           <div class="funnel">
-            <div class="frow"><b class="num">15,879</b><span>markets with $50k+ volume</span></div>
-            <div class="frow"><b class="num">12,241</b><span>price moved 15+ points within 72 hours</span></div>
-            <div class="frow"><b class="num">1,812</b><span>after removing mechanical markets: live sports, fixed-date crypto and weather tickers, tweet counts</span></div>
-            <div class="frow"><b class="num">233</b><span>pushed by many takers: at least 30 wallets each pushing $10+, the largest wallet at most 25% of the net push, the top 5 at most 60%</span></div>
-            <div class="frow last"><b class="num">168</b><span>resolved (78 YES, 90 NO); markets in the same event that jumped together form 113 groups</span></div>
+            <div class="frow"><b class="num">15,879</b><span>Polymarket markets, Oct 20 – Nov 27, 2026, $50k+ volume</span></div>
+            <div class="frow"><b class="num">12,241</b><span>moved 15+ points within 72 hours</span></div>
+            <div class="frow"><b class="num">1,812</b><span>not mechanical: no live sports, fixed-date tickers or tweet counts</span></div>
+            <div class="frow"><b class="num">233</b><span>pushed by 30+ wallets, none over 25% of the move</span></div>
+            <div class="frow last"><b class="num">168</b><span>resolved (78 YES, 90 NO), in 113 event groups</span></div>
           </div>
-          <p class="muted">These are questions whose price moved a lot in hindsight. They are harder than typical markets and not a random sample.</p>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">2</div>
         <div>
           <h2>Three checkpoints</h2>
-          <p>For each group, the “jump” starts at the first hour of the main market's largest 3-hour move. We ask the AI at three moments:</p>
           <div class="cps3"><span>24h before the jump<small>calm</small></span><span>1h before<small>before the crowd moves</small></span><span>2h after<small>news is out</small></span></div>
-          <p>168 markets × 3 = 504 checkpoints. The crowd side is the Polymarket price at that hour, or the latest hour before it; 8 checkpoints with no verifiable price are left out of the scoring.</p>
+          <p>168 × 3 = 504 checkpoints. The crowd side is the market price at that hour.</p>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">3</div>
         <div>
-          <h2>Documents: only pages archived at that moment</h2>
-          <p>Documents come from Epochal's time-gated archive. Every search carries the checkpoint time and returns only pages Epochal had already captured before it. The gate uses capture time, not the date a page claims; we verified this by comparing archived copies of the same page at different times.</p>
-          <ul>
-            <li>Search terms come from the market title, and pages are given in full. In a 12-checkpoint comparison, full text beat truncated text (Brier 0.379 vs 0.410).</li>
-            <li>Removing prediction markets: Polymarket, Kalshi and their mirror sites are blocked, remaining market pages are filtered by URL, title and “¢” price patterns, and an independent script double-checks.</li>
-            <li>Result: a median of 10 documents per checkpoint; 19 checkpoints found none.</li>
-          </ul>
+          <h2>Documents: only what was archived by then</h2>
+          <p>Searches go through Epochal's time-gated archive, which returns only pages captured before the checkpoint. Prediction-market pages are removed. Median: 10 documents per checkpoint.</p>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">4</div>
         <div>
-          <h2>Asking: a fresh session with no tools, every time</h2>
-          <p>The AI gets a brief: the current time (the checkpoint), the question, the resolution rules and the documents. The system prompt tells it to treat that moment as “now”, to assume it knows nothing after it, and to reply with one line of JSON: a probability and a reason under 25 words. Here is the top of a real brief:</p>
+          <h2>Asking: a fresh session, no tools</h2>
+          <p>Each model reads a brief and answers once, with a probability and a short reason. The top of a real brief:</p>
 <pre class="brief" lang="en"># Forecasting brief
 
 Current date and time: **2026-10-25T20:00:00Z** (UTC). You only know what is below plus your pre-cutoff background knowledge.
@@ -608,51 +591,38 @@ Current date and time: **2026-10-25T20:00:00Z** (UTC). You only know what is bel
 ## Question
 Will Kimi Antonelli win the 2026 F1 United States Grand Prix?
 
-## Resolution rules
-This is a polymarket on the winner of the 2026 F1 United States Grand Prix, scheduled for Oct 25, 2026. …
-
 ## News and web pages available as of 2026-10-25T20:00:00Z (most relevant first)
-### [1] Formula 1: United States Grand Prix, Antonelli seeks victory in Texas
-kohajone.com · 2026-10-25T06:55:03Z
 …(16 documents in this brief, all in full)</pre>
-          <p>Each model answers once per checkpoint. None of the three setups can see the real date or reach the web:</p>
           <ul>
-            <li><b class="k">Opus 5.5, Fable 5.2</b>: Claude Code in headless mode with all tools, plugins and memory turned off, run in an empty temporary folder.</li>
-            <li><b class="k">Gemini 4 Carbon</b>: an Antigravity sub-agent allowed only to read the brief. We audited all 604 transcripts: no tool calls besides reading the brief and returning the answer.</li>
-            <li><b class="k">GPT-6.2 Sol, Astra</b>: Codex through a local gateway. Each request carries only the instructions and the brief, with an empty tool list and web search off.</li>
+            <li><b class="k">Opus 5.5, Fable 5.2</b>: Claude Code, headless, all tools off.</li>
+            <li><b class="k">Gemini 4 Carbon</b>: an Antigravity sub-agent that can only read the brief.</li>
+            <li><b class="k">GPT-6.2 Sol, Astra</b>: Codex with no tools and web search off.</li>
           </ul>
-          <p>Coverage: Opus, Carbon, Sol and Astra answered 504 checkpoints each; Fable only the 339 checkpoints of the 113 main markets.</p>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">5</div>
         <div>
           <h2>Scoring</h2>
-          <ul>
-            <li><b class="k">Brier score</b> = (probability − outcome)², with outcome 1 (YES) or 0 (NO); lower is better. Always saying 50% scores 0.25.</li>
-            <li>Each model is compared with the crowd on the same checkpoints: difference = AI Brier − crowd Brier.</li>
-            <li>95% intervals resample events (markets in the same event are drawn together) 2,000 times. An interval that crosses 0 is a statistical tie.</li>
-            <li>“AI average” is the mean probability of every model that answered a checkpoint. “Who is closer” compares each side's distance to the final outcome; within 1 point is a tie.</li>
-          </ul>
+          <p>Brier = (probability − outcome)², lower is better. Each model is compared with the crowd on the same checkpoints, with 95% intervals resampled by event.</p>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">6</div>
         <div>
-          <h2>Checking for leakage</h2>
+          <h2>Checking for leaks</h2>
           <ul>
-            <li><b class="k">Model knowledge</b>: before use, each model answered 10 outcome questions from the test window, such as the Ballon d'Or winner and the US midterm results, and had to say “unknown” to all of them.</li>
-            <li><b class="k">Runs</b>: we checked transcripts and run logs for searches or reads of anything but the brief, and found none.</li>
-            <li><b class="k">Documents</b>: we checked every page's archive time and scanned for market prices. 0 of 3,178 pages are dated after their checkpoint. 16 checkpoints still had leftover prediction-market pages (flagged on the market pages); removing them changes the results by less than 0.003.</li>
-            <li><b class="k">Statistical signs</b>: no model does better than the others on questions with no documents, and there is no case of one model being confidently right while the crowd and the other models were wrong.</li>
+            <li><b class="k">Knowledge</b>: every model answered “unknown” to 10 outcome questions from the test window.</li>
+            <li><b class="k">Runs</b>: no searches or reads beyond the brief.</li>
+            <li><b class="k">Documents</b>: 0 of 3,178 pages dated after their checkpoint. Leftover market pages at 16 checkpoints move results by under 0.003.</li>
           </ul>
         </div>
       </li>
       <li class="card step">
         <div class="step-n">7</div>
         <div>
-          <h2>Panel experiment</h2>
-          <p>On 29 checkpoints 1h before the jump, 5 Opus agents each read a random half of the documents, answered independently, then saw each other's odds and reasons over 3 rounds. The test: does an AI “crowd” pool scattered information the way a human crowd does?</p>
+          <h2>Opus panel</h2>
+          <p>On 29 checkpoints, 5 Opus agents each read half the documents, then debated for 3 rounds. Their odds converged; their accuracy did not improve.</p>
         </div>
       </li>
       <li class="card step">
@@ -660,10 +630,10 @@ kohajone.com · 2026-10-25T06:55:03Z
         <div>
           <h2>Limits</h2>
           <ul>
-            <li>Hard sample: only markets that swung a lot in hindsight. The look-back profit from “trading” on AI odds mostly comes from this selection; it does not show that AI can beat the market.</li>
-            <li>Archive lag: pages are archived with a delay, so right after a jump AI often cannot read the news yet. That is part of why the gap 2h after the jump is so large.</li>
-            <li>Model knowledge can only be spot-checked with probes, not ruled out. Resolution rules are today's text and may differ slightly from the original.</li>
-            <li>One answer per model per checkpoint. Asked the same brief repeatedly, Opus varies by about 2.4 points.</li>
+            <li>Picked after the fact for big swings: harder than typical, not a random sample.</li>
+            <li>Archive lag: right after a jump, AI often cannot read the news yet.</li>
+            <li>Knowledge leaks can be spot-checked, not ruled out.</li>
+            <li>One answer per model per checkpoint; Opus moves about 2.4 points on reruns.</li>
           </ul>
         </div>
       </li>
@@ -704,7 +674,7 @@ kohajone.com · 2026-10-25T06:55:03Z
 </main>
 
 <footer>
-  <div class="wrap">Independent backtest by Rui-Jie Zhu, not affiliated with Polymarket. Crowd prices are Polymarket's public hourly prices; AI odds come from our backtest (Nov 28, 2026). Trades on this page are look-backs at historical prices, not real trading.</div>
+  <div class="wrap">Independent backtest by Rui-Jie Zhu (Nov 28, 2026), not affiliated with Polymarket. Trades shown are look-backs, not real trading.</div>
 </footer>
 <div id="tip" role="tooltip" hidden></div>
 
@@ -960,18 +930,17 @@ kohajone.com · 2026-10-25T06:55:03Z
     const kp = ["-24", "-1", "2"].map((k) => { const a = I.speed.ai.find((x) => String(x[0]) === k), w = I.h2h[k];
       return h("div", { class: "card kpi" }, h("div", { class: "t", text: CPLAB[k] }),
         h("div", { class: "v" }, h("span", null, h("b", { class: "num hb", text: a[2].toFixed(3) }), "Crowd"),
-          h("span", null, h("b", { class: "num", text: a[1].toFixed(3) }), "AI average"), h("span", { text: "Brier, lower is better" })),
-        h("div", { class: "s num", text: `Crowd closer ${w.human} times, AI closer ${w.ai}, tied ${w.tie}` })); });
+          h("span", null, h("b", { class: "num", text: a[1].toFixed(3) }), "AI average")),
+        h("div", { class: "s num", text: `Closer: crowd ${w.human} · AI ${w.ai} · tie ${w.tie}` })); });
     $("#intro").replaceChildren(
       h("div", { class: "muted", style: "font-weight:700;font-size:12.5px", text: `Backtest · ${SUM.n_markets} resolved markets · ${SUM.n_checkpoints} checkpoints · 5 AI models` }),
       h("h1", { text: "Can AI see a turning point coming?" }),
-      h("p", { text: "There is plenty of work on AI forecasting, and most of it asks ordinary questions. Few studies test the moments that matter most: sudden, major shifts, when a market moves 15+ points within hours. Those are hard to backtest fairly, because searching after the fact surfaces the answer. We used Epochal's time-gated web archive to send 5 frontier models back to just before 168 Polymarket turning points, gave them only the pages archived by then, and compared them with the market price at the same hour." }),
-      h("div", { class: "intro-links" }, h("a", { href: "#method", text: "Method: how we sent AI back in time →" }), h("a", { href: "#board", text: "Full scoreboard →" })),
+      h("p", { text: "We rewound 5 frontier models to just before 168 sudden Polymarket swings, gave them only the news archived by then, and scored them against the crowd (Brier, lower is better)." }),
       h("div", { class: "kpis" }, kp));
   }
-  function insCard(icon, title, stats, viz, legend, text, src) {
+  function insCard(icon, title, stats, viz, legend, text) {
     return h("div", { class: "card ins" }, h("div", { class: "ins-h" }, h("div", { class: "icon" }, glyph(icon)), h("h3", { text: title })),
-      h("div", { class: "ins-stat" }, stats), viz, legend, h("p", { text: text }), h("div", { class: "src", text: src }));
+      h("div", { class: "ins-stat" }, stats), viz, legend, h("p", { text: text }));
   }
   const st2 = (v, l, hum) => h("span", null, h("b", { class: "num" + (hum ? " hb" : ""), text: v }), l);
   const legItem = (cls, l) => h("span", null, h("i", { class: "sq", style: `background:var(${cls})` }), l);
@@ -1030,14 +999,9 @@ kohajone.com · 2026-10-25T06:55:03Z
   }
   function renderInsights() {
     const I = SUM.insights, A = Object.fromEntries(I.speed.ai.map((d) => [d[0], d]));
-    const hm1 = I.speed.human.find((d) => d[0] === -1), hp2 = I.speed.human.find((d) => d[0] === 2);
-    const w1 = I.h2h["-1"], sd = I.side["-1"], D = I.disagree, C = I.confidence, doms = I.domains, S = I.similar;
+    const hp2 = I.speed.human.find((d) => d[0] === 2);
+    const w1 = I.h2h["-1"], D = I.disagree, C = I.confidence, doms = I.domains, S = I.similar;
     const legHA = h("div", { class: "minileg" }, legItem("--s-human", "Crowd closer"), legItem("--grid", "Tie"), legItem("--ink-2", "AI closer"));
-    // swarm: spread between the five agents and accuracy, round 1 vs round 3
-    const sw = MKTS.flatMap((m) => m.cps.filter((c) => c.sw));
-    const spread = (a) => { const mu = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - mu) ** 2, 0) / a.length); };
-    const sd1 = sw.length ? sw.reduce((a, c) => a + spread(c.sw.r1), 0) / sw.length * 100 : 0, sd3 = sw.length ? sw.reduce((a, c) => a + spread(c.sw.r3), 0) / sw.length * 100 : 0;
-    const bsw = (id) => { const r = SUM.board.find((x) => x.id === id); return r && r.slices["-1"] ? r.slices["-1"].ai.toFixed(3) : "—"; };
     const pairMean = (id) => { const ps = S.pairs.filter((p) => p.a === id || p.b === id); return ps.reduce((a, p) => a + p.r, 0) / ps.length; };
     const simRows = AI.map((a) => { const wh = S.with_human.find((x) => x.a === a.id); return [a.label.replace("Gemini 4 ", "").replace("GPT-6.2 ", "GPT "), wh ? wh.r : 0, pairMean(a.id), wh ? wh.n : 0]; });
     const best = doms[0], worst = doms[doms.length - 1];
@@ -1045,40 +1009,34 @@ kohajone.com · 2026-10-25T06:55:03Z
       insCard("clock", "When the price moves, who catches up first?",
         [st2(hp2[1].toFixed(3), "crowd", true), st2(A[2][1].toFixed(3), "AI"), h("span", { text: "Brier 2h after the jump" })],
         vizSpeed(I), h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd, hourly"), h("span", null, swatch("avg", 12), "AI average, three checkpoints")),
-        `Once the jump starts, the crowd price closes in on the outcome within 1–2 hours: Brier falls from ${hm1[1].toFixed(3)} an hour before to ${hp2[1].toFixed(3)} two hours after. AI can only read news that has already been archived, so two hours after it is still at ${A[2][1].toFixed(3)}, about ${Math.round(A[2][1] / hp2[1])} times the crowd. Before the jump both sides miss, but the crowd stays ahead.`,
-        `${hp2[2]} markets, from 48h before to 6h after the jump`),
+        "The crowd catches up within 1–2 hours; AI has to wait until the news is archived."),
       insCard("versus", "At the same hour, who is closer to the outcome?",
         [st2(String(w1.human), "crowd closer", true), st2(String(w1.ai), "AI closer"), h("span", { text: "1h before the jump" })],
         vizBars(["-24", "-1", "2"].map((k) => { const v = I.h2h[k]; return [CPS[k], [[v.human, "a-hum", String(v.human)], [v.tie, "a-tie", String(v.tie), true], [v.ai, "a-ai", String(v.ai)]],
           [{ v: String(v.human), l: "Crowd closer", key: "--s-human" }, { v: String(v.tie), l: "Tie (within 1 point)" }, { v: String(v.ai), l: "AI closer", key: "--ink-2" }]]; })),
         legHA,
-        `Whose probability ended closer to the final outcome (0 or 100%)? The crowd wins more often at all three checkpoints. Calling the side of 50% an hour before the jump, the crowd was right ${r100(sd.human)}% of the time and AI ${r100(sd.ai)}%.`,
-        `${w1.n} markets per checkpoint`),
+        "The crowd is closer to the outcome at all three checkpoints."),
       insCard("split", "When they disagree, who is right?",
         [st2(String(D.human), "crowd closer", true), st2(String(D.ai), "AI closer")],
         vizBars([["Gap ≥10 pts", [[D.human, "a-hum", `Crowd closer ${D.human}`], [D.ai, "a-ai", `AI closer ${D.ai}`]],
           [{ v: String(D.human), l: "Crowd closer", key: "--s-human" }, { v: String(D.ai), l: "AI closer", key: "--ink-2" }]]]),
         null,
-        `Of ${D.n_pre} checkpoints before the jump, ${D.n} had the two sides 10+ points apart (${I.gap["-1"]} points on average an hour before). In those, the crowd was closer ${(D.human / Math.max(1, D.ai)).toFixed(1)} times as often as AI. In ${D.ai_higher} of them, AI was more bullish on YES than the market.`,
-        `T−24h and T−1h, ${D.n_pre} checkpoints`),
+        `When they are 10+ points apart, the crowd is closer ${(D.human / Math.max(1, D.ai)).toFixed(1)}× as often.`),
       insCard("target", "AI commits more often, and misses more",
         [st2(`${r100(C.human.hit)}%`, "crowd right", true), st2(`${r100(C.ai.hit)}%`, "AI right"), h("span", { text: "when they say ≥80% or ≤20%" })],
         vizPairs([["Commits", C.human.share, C.ai.share, D.n_pre], ["Right", C.human.hit, C.ai.hit, 0]], 1, (v) => r100(v) + "%", (d) => (d > 0 ? "+" : "−") + Math.abs(r100(d)) + " pts"),
         h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd"), h("span", null, swatch("avg", 12), "AI average")),
-        `Before the jump, AI says 80%+ or 20%- more often (${r100(C.ai.share)}% vs ${r100(C.human.share)}%), but those confident calls were right only ${r100(C.ai.hit)}% of the time (${C.ai.n} calls), against ${r100(C.human.hit)}% for the crowd (${C.human.n}). AI's confidence doesn't match its accuracy.`,
-        `${D.n_pre} checkpoints before the jump`),
+        "AI makes more confident calls, and more of them miss."),
       insCard("tiles", "Which topics can AI keep up on?",
         [st2(CATNAME[best.dom] || best.dom, "ties"), st2(CATNAME[worst.dom] || worst.dom, "widest gap")],
         vizPairs(doms.map((d) => [CATNAME[d.dom] || d.dom, d.human, d.ai, d.n]), 0.4, (v) => v.toFixed(2)),
         h("div", { class: "minileg" }, h("span", null, swatch("human"), "Crowd Brier"), h("span", null, swatch("avg", 12), "AI average Brier"), h("span", { text: "difference on the right" })),
-        `In ${CATNAME[best.dom] || best.dom}, AI roughly matches the crowd (${best.human.toFixed(3)} vs ${best.ai.toFixed(3)}). The widest gap is ${CATNAME[worst.dom] || worst.dom} (${worst.human.toFixed(3)} vs ${worst.ai.toFixed(3)}), where the crowd absorbs live information like polls and vote counts fastest.`,
-        "Checkpoints before the jump, grouped by topic; topics with fewer than 6 checkpoints are left out"),
+        `AI keeps up in ${CATNAME[best.dom] || best.dom}; it trails most in ${CATNAME[worst.dom] || worst.dom}, where polls and counts move fast.`),
       insCard("twins", "The AIs agree with each other, not with the crowd",
         [st2(S.ai_ai_mean.toFixed(2), "AI–AI"), st2(S.ai_human_mean.toFixed(2), "AI–crowd", true), h("span", { text: "mean correlation" })],
         vizPairs(simRows.map((r) => [r[0], r[1], r[2], r[3]]), 1, (v) => v.toFixed(1)),
         h("div", { class: "minileg" }, h("span", null, swatch("human"), "correlation with the crowd"), h("span", null, swatch("avg", 12), "mean correlation with the other AIs")),
-        `Models from different labs give very similar numbers and differ from the crowd, so averaging several AIs barely helps. When 5 Opus agents each read half the documents and discussed for 3 rounds, their spread shrank from ${sd1.toFixed(1)} to ${sd3.toFixed(1)} points and Brier went ${bsw("sw1")} → ${bsw("sw3")}: no more accurate.`,
-        `Checkpoints before the jump; panel experiment on ${sw.length} T−1h checkpoints`));
+        "Averaging models, or letting five of them debate, barely helps."));
   }
   function closer(m, c) {
     if (!c || c.hp == null || c.avg == null) return null;
@@ -1146,13 +1104,13 @@ kohajone.com · 2026-10-25T06:55:03Z
   // who wins when, plus four case studies (two crowd wins, two AI wins)
   const CASES = [
     { id: "6935440", side: "h", tag: "Crowd wins · sudden scandal",
-      text: "After the scandal broke, the market held about 37% on an exit right up to the jump. The models leaned on “loyal board, Trump's backing, no successor” and gave 24–36% an hour before. Huang announced his exit." },
+      text: "The crowd held about 37% on an exit. The models trusted a loyal board and said 24–36%. Huang left." },
     { id: "562828", side: "h", tag: "Crowd wins · election night",
-      text: "Would Democrats take both chambers? The models anchored on published forecasts (Senate around 60–65%), while the crowd priced the wave as results came in. Two hours after the jump the crowd was at 99% and AI still at 59%." },
+      text: "The crowd priced the wave as results came in: 99% two hours later, while AI sat at 59%." },
     { id: "6680422", side: "a", tag: "AI wins · the fine print",
-      text: "The crowd read the $9M projection and paid 87%. All 5 models noticed that figure included Thursday, while the market only counts Friday to Sunday, and gave 3–10%. Resolved NO." },
+      text: "The $9M projection included Thursday; the market counts Friday to Sunday only. All 5 models caught it." },
     { id: "942117", side: "a", tag: "AI wins · reading the count",
-      text: "With the Democrat up 86 votes, the crowd went to 90%. All 5 models saw that the uncounted ballots sat mostly in Republican-leaning counties and gave 20–38%. Resolved NO." },
+      text: "Up 86 votes, but the uncounted ballots leaned Republican. All 5 models saw it." },
   ];
   function wwRow(w, verdict) {
     const tie = w.n - w.ai - w.human, pc = (v) => Math.round(100 * v / w.n);
@@ -1161,24 +1119,23 @@ kohajone.com · 2026-10-25T06:55:03Z
       h("div", { class: "top" }, h("b", { text: w.en }), h("small", { class: "num", text: `${w.n} checkpoints` })),
       h("div", { class: "stack", role: "img", "aria-label": `Crowd closer ${pc(w.human)}%, tie ${pc(tie)}%, AI closer ${pc(w.ai)}%` },
         seg("h", w.human, "Crowd closer"), seg("t", tie, "Tie"), seg("a", w.ai, "AI closer")),
-      h("div", { class: "bot" }, h("span", { class: "num", text: `Mean Brier: crowd ${w.b_human.toFixed(3)} · AI ${w.b_ai.toFixed(3)}` }), verdict ? h("b", { text: verdict, style: /even|similar/.test(verdict) ? "color:var(--ink-2)" : null }) : null));
+      h("div", { class: "bot" }, h("span", { class: "num", text: `Brier: crowd ${w.b_human.toFixed(3)} · AI ${w.b_ai.toFixed(3)}` }), verdict ? h("b", { text: verdict, style: /even|similar/.test(verdict) ? "color:var(--ink-2)" : null }) : null));
   }
   function renderWhoWins() {
     const W = Object.fromEntries(SUM.insights.when.map((w) => [w.key, w]));
     const aiVerdict = (k) => k === "confident" ? (W[k].b_ai < W[k].b_human - 0.01 ? "AI's average error is lower" : "similar") : k === "moving" ? (W[k].ai > W[k].human ? "AI closer more often" : "similar") : "about even";
     $("#whowins").replaceChildren(
-      h("div", null, h("div", { class: "seclabel", text: "When the crowd wins, and when AI wins" }),
-        h("div", { class: "muted", style: "font-size:12.5px;margin-top:2px", text: "“Closer” means the probability ended nearer the final outcome; within 1 point is a tie. These are descriptive splits, not causal claims." })),
+      h("div", { class: "seclabel", text: "When the crowd wins, and when AI wins" }),
       h("div", { class: "ww-cols" },
-        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "The crowd wins on fast news, big disagreements and sudden shocks" }), ["gap15", "uspol", "post", "quiet"].map((k) => wwRow(W[k]))),
-        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "AI wins or ties when the answer hides in the rules and the numbers" }), ["confident", "moving", "thin", "culture"].map((k) => wwRow(W[k], aiVerdict(k))))),
+        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "Crowd wins: fast news, big gaps, sudden shocks" }), ["gap15", "uspol", "post", "quiet"].map((k) => wwRow(W[k]))),
+        h("div", { class: "card ww" }, h("div", { style: "font-weight:800", text: "AI wins or ties: answers hidden in rules and numbers" }), ["confident", "moving", "thin", "culture"].map((k) => wwRow(W[k], aiVerdict(k))))),
       h("div", { class: "cases" }, CASES.map((cs) => { const m = BYID[cs.id]; if (!m) return null; const c = cpOf(m, -1) || {};
         return h("a", { class: "card case", href: "#m-" + m.id },
           h("div", { class: "tagline" }, h("span", { class: "who-tag " + cs.side, text: cs.tag }), resPill(m.out)),
           h("h3", { text: m.q }),
           duel(m, c),
           h("p", { text: cs.text }),
-          h("span", { class: "more-link", text: "See the price path and every model's reasoning →" })); })));
+          h("span", { class: "more-link", text: "See the market →" })); })));
   }
   function renderHome() { renderIntro(); renderInsights(); renderWhoWins(); renderGrid(); }
 
@@ -1224,17 +1181,13 @@ kohajone.com · 2026-10-25T06:55:03Z
   }
   function compare(m) {
     const ws = m.cps.map((c) => closer(m, c)), nh = ws.filter((x) => x === "human").length, na = ws.filter((x) => x === "ai").length;
-    const out = [h("p", { class: "cmp-sum", text: `Resolved ${m.out ? "YES" : "NO"}. Across ${m.cps.length} checkpoints, the crowd was closer ${nh} times and the AI average ${na} times${ws.includes("tie") ? ", the rest tied" : ""}.` })];
+    const out = [h("p", { class: "cmp-sum", text: `Closer to the outcome: crowd ${nh}, AI ${na}, out of ${m.cps.length} checkpoints.` })];
     m.cps.forEach((c) => {
       const ps = AI.filter((a) => c.f[a.id]).map((a) => c.f[a.id][0]);
-      const range = ps.length > 1 ? `; the ${ps.length} models ranged ${pct(Math.min(...ps))}–${pct(Math.max(...ps))}` : "";
-      const w = closer(m, c);
-      const eh = c.hp == null ? null : r100(Math.abs(c.hp - m.out)), ea = c.avg == null ? null : r100(Math.abs(c.avg - m.out));
-      const said = c.hp == null || c.avg == null ? "One side has no data." : w === "tie" ? `Both about equally close: crowd off by ${eh} pts, AI by ${ea}.` :
-        `${w === "human" ? "The crowd" : "AI"} was closer: crowd off by ${eh} pts, AI by ${ea}.`;
-      const note = c.nd === 0 ? "AI found no documents at this checkpoint." : c.flag === "pm" ? `AI read ${c.nd} documents, including leftover prediction-market pages.` : `AI read ${c.nd} documents.`;
+      const range = ps.length > 1 ? `Models ranged ${pct(Math.min(...ps))}–${pct(Math.max(...ps))}` : "";
+      const note = c.nd === 0 ? "no documents found" : c.flag === "pm" ? `${c.nd} documents, some leftover market pages` : `${c.nd} documents`;
       out.push(h("div", { class: "cmp-row" }, h("div", { class: "when" }, h("b", { text: CPLAB[c.h] }), h("small", { text: utc(c.t) })),
-        h("div", null, duel(m, c), h("p", { text: `Crowd ${pct(c.hp)}, AI average ${pct(c.avg)}${range}. ${said} ${note}` }))));
+        h("div", null, duel(m, c), h("p", { class: "muted", text: [range, note].filter(Boolean).join(" · ") }))));
     });
     return out;
   }
@@ -1312,7 +1265,7 @@ kohajone.com · 2026-10-25T06:55:03Z
           h("span", { class: "pnl num " + (o.t.pnl > 0 ? "up" : o.t.pnl < 0 ? "down" : "zero"), text: o.t.side ? money(o.t.pnl) : "—" }))) :
           h("p", { class: "muted", text: "No AI odds at this checkpoint." }),
         orders.length ? h("div", { class: "trade-sum" }, h("span", { text: "Total" }), h("span", { class: "pnl num " + (total > 0 ? "up" : total < 0 ? "down" : "zero"), text: money(total) })) : null),
-      h("p", { class: "trade-note", text: `Look-back at ${utc(c.t)}: AI buys Yes when it is above the market price and No when below, prices clamped to 1¢–99¢. Not real trading.` }));
+      h("p", { class: "trade-note", text: `Look-back at ${utc(c.t)}, not real trading.` }));
     fillCalc(calcBox, m, c);
     $("#m-resolve").replaceChildren(h("div", { class: "big " + (m.out ? "yes" : "no"), text: m.out ? "✓" : "✕" }),
       h("div", null, h("b", { text: m.out ? "Resolved YES" : "Resolved NO" }), h("div", { class: "muted", style: "font-size:12.5px", text: `At this checkpoint: ${verdictText(m, c.h)} (crowd vs AI average)` })));
@@ -1337,8 +1290,8 @@ kohajone.com · 2026-10-25T06:55:03Z
   function renderBoardPage() {
     document.querySelectorAll("#slice button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === slice)));
     const s1 = SUM.board.filter((r) => AI.some((a) => a.id === r.id) && r.slices["-1"]);
-    const tie = s1.filter((r) => r.slices["-1"].lo <= 0).map((r) => WHO[r.id].label), lose = s1.filter((r) => r.slices["-1"].lo > 0).map((r) => WHO[r.id].label);
-    $("#thesis").textContent = `Bottom line: none of the 5 AI models significantly beats the crowd. One hour before the jump, ${tie.join(", ")} ties the crowd and ${lose.join(", ")} trail; 24h before and 2h after, the crowd leads by more.`;
+    const tie = s1.filter((r) => r.slices["-1"].lo <= 0).map((r) => WHO[r.id].label);
+    $("#thesis").textContent = "None of the 5 models beats the crowd." + (tie.length ? ` Closest: ${tie.join(", ")}, a tie 1h before the jump.` : "");
     const board = $("#board"); board.replaceChildren();
     const rows = SUM.board.filter((r) => r.slices[slice]); const strips = [];
     rows.forEach((r) => {
@@ -1368,7 +1321,7 @@ kohajone.com · 2026-10-25T06:55:03Z
     a.append(s("text", { x: X2(0) - 8, y: 32, "text-anchor": "end", class: "t-cp", text: "← AI better" }), s("text", { x: X2(0) + 8, y: 32, "text-anchor": "start", class: "t-cp", text: "crowd better →" }));
     ax.replaceChildren(a);
     const wins = rows.filter((r) => r.slices[slice].hi < 0).map((r) => WHO[r.id].label), ties = rows.filter((r) => r.slices[slice].lo <= 0 && r.slices[slice].hi >= 0).map((r) => WHO[r.id].label);
-    $("#boardnote").textContent = `${CPLAB[slice]}: ` + (wins.length ? `${wins.join(", ")} significantly beat the crowd. ` : "No AI significantly beats the crowd. ") + (ties.length ? `Tied with the crowd: ${ties.join(", ")}. ` : "") + "Rows use different samples (see n), so don't compare rows directly.";
+    $("#boardnote").textContent = `${CPLAB[slice]}: ` + (wins.length ? `${wins.join(", ")} significantly beat the crowd. ` : "No AI significantly beats the crowd. ") + (ties.length ? `Tied with the crowd: ${ties.join(", ")}. ` : "") + "Rows use different samples (n).";
     const cols = ["-24", "-1", "2", "pre"];
     $("#boardtable").replaceChildren(h("thead", null, h("tr", null, h("th", { text: "Forecaster" }), cols.map((c) => h("th", { text: CPLAB[c] })))),
       h("tbody", null, SUM.board.map((r) => h("tr", null, h("td", null, h("b", { text: WHO[r.id].label })),
