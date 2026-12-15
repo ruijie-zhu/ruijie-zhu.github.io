@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>A block with no matrix multiplication · Rui-Jie Zhu</title>
+    <meta charset='UTF-8'>
+    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <meta name='description' content="Matmul-free language models: a gated recurrent token mixer and ternary weights remove matrix multiplication from both halves of the block.">
+    <meta name='author' content='Rui-Jie Zhu'>
+    <link rel="canonical" href="https://ridgerzhu.com/research/matmul-free/">
+    <!-- IBM Plex from IBM's own npm packages -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+    <link href='/css/carbon.css' rel='stylesheet'/>
+    <link href='/css/post.css' rel='stylesheet'/>
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell">
+        <div class="shell-inner">
+            <a class="shell-name" href="/">Rui-Jie Zhu</a>
+            <nav class="shell-nav" aria-label="Site">
+                <a href="/">Home</a>
+                <a href="/#research" aria-current="true">Research</a>
+                <a href="/#blog">Blog</a>
+                <a href="/publications">Publications</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page post">
+        <nav class="post-crumb" aria-label="Breadcrumb">
+            <a href="/#research">Research</a><span aria-hidden="true">/</span><span aria-current="page">Matmul-free</span>
+        </nav>
+
+        <header class="post-head">
+            <p class="post-kicker">2024 · Matmul-free language models</p>
+            <h1>A block with no matrix multiplication</h1>
+            <p class="post-lede">A language model's compute and memory bills come mostly from the matrix multiplications in its attention and feed-forward layers. Take them out of both halves, and a 2.7B-parameter model still holds up.</p>
+        </header>
+
+        <!-- Hero: the homepage figure for this thread (module loaded at the bottom). -->
+        <figure class="post-fig reveal">
+            <div class="fig" data-fig="matmul-free" role="img" aria-label="A weight matrix turns ternary, the multiplication sign disappears, and the output is computed with additions only."></div>
+            <figcaption>Ternary weights: every multiply becomes an add, a subtract or a skip.</figcaption>
+        </figure>
+
+        <section class="post-step reveal" aria-labelledby="s1">
+            <h2 id="s1"><span>01</span>The token mixer: a recurrence, not a score matrix</h2>
+            <p>Self-attention builds a score matrix — every query against every key. The MLGRU token mixer replaces it with a gated recurrence: a forget gate decides how much of the state to keep, and the new state blends the old one with a candidate. Every mix is an element-wise product.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="matmul-free-mlgru" role="img" aria-label="One MLGRU step: a forget gate blends the previous state with a candidate, element by element, and the new state loops back for the next token."></div>
+                <figcaption>One step of the MLGRU recurrence; the mixing is element-wise.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s2">
+            <h2 id="s2"><span>02</span>The channel mixer: ternary weights</h2>
+            <p>The feed-forward half still multiplies activations by dense weights. Quantize those weights to {−1, 0, +1} and the multiply disappears: +1 adds the input, −1 subtracts it, 0 skips it. What is left is accumulation.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="matmul-free-ternary" role="img" aria-label="Real weights snap to minus one, zero or plus one, so each multiply becomes an add, a subtract or a skip, and the multiply count stays at zero."></div>
+                <figcaption>Weights land on −1, 0 or +1; the multiply becomes an add, a subtract or a skip.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s3">
+            <h2 id="s3"><span>03</span>It scales, and it costs less to run</h2>
+            <p>Tested on models up to 2.7B parameters, the matmul-free models are comparable to state-of-the-art pre-trained Transformers, and the performance gap narrows as model size increases. A GPU-efficient implementation cuts memory by up to 61% during training and over 10× during inference.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="matmul-free-memory" role="img" aria-label="Memory bars: the GPU-efficient implementation uses up to 61% less memory in training and more than ten times less in inference."></div>
+                <figcaption>Memory as reported in the paper's abstract for the GPU-efficient implementation.</figcaption>
+            </figure>
+        </section>
+
+        <dl class="post-stats reveal">
+            <div><dt>largest model tested</dt><dd>2.7B</dd></div>
+            <div><dt>training memory</dt><dd>−61%</dd></div>
+            <div><dt>inference memory</dt><dd>&gt;10×</dd></div>
+        </dl>
+
+        <section class="post-close reveal">
+            <p>Adapted for a multi-chip neuromorphic system, the model reaches 4× higher throughput than edge GPUs with 10× less energy. The paper has the architecture, the implementation and the measurements.</p>
+        </section>
+
+        <aside class="post-paper reveal" aria-label="Paper">
+            <p class="post-paper-label">Paper</p>
+            <h2 class="post-paper-title"><a href="https://arxiv.org/abs/2406.02528">Scalable MatMul-free Language Modeling</a></h2>
+            <p class="post-paper-authors"><b>R.-J. Zhu</b>, Y. Zhang, S. Abreu, E. Sifferman, T. Sheaves, Y. Wang, D. Richmond, et al.</p>
+            <p class="post-paper-venue">Preprint, 2024</p>
+            <p class="post-paper-links"><a class="arrow" href="https://arxiv.org/abs/2406.02528">arXiv</a><a class="arrow" href="https://github.com/ridgerchu/matmulfreellm">Code</a></p>
+        </aside>
+
+        <nav class="post-nav" aria-label="More research">
+            <a href="/research/linear-attention/">← Linear attention</a>
+            <a class="arrow" href="/research/mga/">Small models write the data</a>
+        </nav>
+    </main>
+
+    <script src="/js/site.js"></script>
+    <script src="/js/fig-matmul-free.js"></script>
+    <script src="/research/matmul-free/figs.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Eliminate the KV cache · Rui-Jie Zhu</title>
+    <meta charset='UTF-8'>
+    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <meta name='description' content="Linear attention folds the past into a fixed-size state, so memory stays flat however long the sequence gets.">
+    <meta name='author' content='Rui-Jie Zhu'>
+    <link rel="canonical" href="https://ridgerzhu.com/research/linear-attention/">
+    <!-- IBM Plex from IBM's own npm packages -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+    <link href='/css/carbon.css' rel='stylesheet'/>
+    <link href='/css/post.css' rel='stylesheet'/>
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell">
+        <div class="shell-inner">
+            <a class="shell-name" href="/">Rui-Jie Zhu</a>
+            <nav class="shell-nav" aria-label="Site">
+                <a href="/">Home</a>
+                <a href="/#research" aria-current="true">Research</a>
+                <a href="/#blog">Blog</a>
+                <a href="/publications">Publications</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page post">
+        <nav class="post-crumb" aria-label="Breadcrumb">
+            <a href="/#research">Research</a><span aria-hidden="true">/</span><span aria-current="page">Linear attention</span>
+        </nav>
+
+        <header class="post-head">
+            <p class="post-kicker">2023–2025 · Linear attention</p>
+            <h1>Eliminate the KV cache</h1>
+            <p class="post-lede">Softmax attention keeps a KV cache that grows with every token. Linear attention folds the past into a fixed-size state, so memory stays flat however long the sequence gets.</p>
+        </header>
+
+        <!-- Hero: reuse the homepage figure for this topic (its module is loaded at the bottom). -->
+        <figure class="post-fig reveal">
+            <div class="fig" data-fig="linear-attention" role="img" aria-label="As tokens arrive, the softmax KV cache keeps growing while the linear-attention state stays the same size."></div>
+            <figcaption>Top: the KV cache adds a column for every token. Bottom: the linear-attention state stays one 4×4 grid.</figcaption>
+        </figure>
+
+        <section class="post-step reveal" aria-labelledby="s1">
+            <h2 id="s1"><span>01</span>Fold every token into one matrix</h2>
+            <p>Linear attention drops the softmax, so the past can be summed. Each token adds the outer product of its key and value, k&#8202;v<sup>T</sup>, to a state matrix S. A query reads it with one product, q<sup>T</sup>S. S stays the same size, so inference runs in constant memory; RWKV, a linear-attention model, was scaled to 14 billion parameters.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="linear-attention-update" role="img" aria-label="Three tokens each add an outer product of key and value to a 4 by 4 state; then a query multiplies the state to give an output."></div>
+                <figcaption>Write: each token adds k&#8202;v<sup>T</sup> to S. Read: the query multiplies the state, o = q<sup>T</sup>S. S never changes size.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s2">
+            <h2 id="s2"><span>02</span>Gates decide what stays</h2>
+            <p>A fixed-size state has to forget. Gates let the model choose, token by token, how much of the state to keep. Gated Slot Attention keeps a bounded set of memory slots: gates overwrite some and keep others, and a softmax over the slots reads them back. That helps in-context recall while the state stays small.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="linear-attention-slots" role="img" aria-label="Eleven tokens pass through six memory slots; low gates overwrite slots, high gates keep them, and a softmax read finds token 1."></div>
+                <figcaption>Six slots, eleven tokens. A low gate overwrites a slot, a high gate keeps it. At the end, a softmax read still finds token 1.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s3">
+            <h2 id="s3"><span>03</span>Put a few full-attention layers back</h2>
+            <p>Linear models often recall less. Hybrids put a few full-attention layers back among the linear ones, and only those layers keep a KV cache. In our study, recall rises as full layers are added, especially below a 3:1 linear-to-full ratio, and the best standalone linear model is not always the best in a hybrid.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="linear-attention-hybrid" role="img" aria-label="Two layer stacks at 6 to 1 and 3 to 1 linear-to-full ratios; KV caches grow only under the full-attention layers."></div>
+                <figcaption>Illustrative stacks at 6:1 and 3:1. Linear layers keep a fixed state; only full-attention layers keep a KV cache that grows.</figcaption>
+            </figure>
+        </section>
+
+        <dl class="post-stats reveal">
+            <div><dt>models trained and open-sourced</dt><dd>72</dd></div>
+            <div><dt>linear-attention variants compared</dt><dd>6</dd></div>
+            <div><dt>linear-to-full ratios tested</dt><dd>5</dd></div>
+        </dl>
+
+        <section class="post-close reveal">
+            <p>The paper finds selective gating, hierarchical recurrence and controlled forgetting critical in hybrids, and recommends HGRN-2 or GatedDeltaNet at a linear-to-full ratio between 3:1 and 6:1 to reach Transformer-level recall efficiently. All models are open-sourced.</p>
+        </section>
+
+        <aside class="post-paper reveal" aria-label="Paper">
+            <p class="post-paper-label">Paper</p>
+            <h2 class="post-paper-title"><a href="https://arxiv.org/abs/2507.06457">A Systematic Analysis of Hybrid Linear Attention</a></h2>
+            <p class="post-paper-authors">D. Wang*, <b>R.-J. Zhu*</b>, S. Abreu, Y. Shan, T. Kergan, Y. Pan, Y. Chou, Z. Li, et al. <span>(* equal contribution)</span></p>
+            <p class="post-paper-venue">Preprint 2025</p>
+            <p class="post-paper-links"><a class="arrow" href="https://arxiv.org/abs/2507.06457">arXiv</a><a class="arrow" href="https://huggingface.co/collections/m-a-p/hybrid-linear-attention-research-686c488a63d609d2f20e2b1e">Models</a></p>
+            <ul class="post-paper-more">
+                <li><a href="https://arxiv.org/abs/2409.07146">Gated Slot Attention for Efficient Linear-Time Sequence Modeling</a> <span>· NeurIPS 2024</span></li>
+                <li><a href="https://arxiv.org/abs/2404.05892">Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence</a> <span>· COLM 2024</span></li>
+                <li><a href="https://arxiv.org/abs/2305.13048">RWKV: Reinventing RNNs for the Transformer Era</a> <span>· EMNLP Findings 2023</span></li>
+            </ul>
+        </aside>
+
+        <nav class="post-nav" aria-label="More research">
+            <a href="/#research">← All research</a>
+            <a class="arrow" href="/research/matmul-free/">Matmul-free LM</a>
+        </nav>
+    </main>
+
+    <script src="/js/site.js"></script>
+    <script src="/js/fig-linear-attention.js"></script>
+    <script src="/research/linear-attention/figs.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Spiking neurons can generate language · Rui-Jie Zhu</title>
+    <meta charset='UTF-8'>
+    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <meta name='description' content="SpikeGPT is a generative language model built from binary spiking neurons, with tokens streamed in one at a time and 20× fewer operations on neuromorphic hardware.">
+    <meta name='author' content='Rui-Jie Zhu'>
+    <link rel="canonical" href="https://ridgerzhu.com/research/spikegpt/">
+    <!-- IBM Plex from IBM's own npm packages -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+    <link href='/css/carbon.css' rel='stylesheet'/>
+    <link href='/css/post.css' rel='stylesheet'/>
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell">
+        <div class="shell-inner">
+            <a class="shell-name" href="/">Rui-Jie Zhu</a>
+            <nav class="shell-nav" aria-label="Site">
+                <a href="/">Home</a>
+                <a href="/#research" aria-current="true">Research</a>
+                <a href="/#blog">Blog</a>
+                <a href="/publications">Publications</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page post">
+        <nav class="post-crumb" aria-label="Breadcrumb">
+            <a href="/#research">Research</a><span aria-hidden="true">/</span><span aria-current="page">SpikeGPT</span>
+        </nav>
+
+        <header class="post-head">
+            <p class="post-kicker">2023 · Spiking language models</p>
+            <h1>Spiking neurons can generate language</h1>
+            <p class="post-lede">SpikeGPT is a generative language model whose neurons pass binary spikes instead of continuous values. Tokens stream in one at a time, which suits spiking networks and keeps the cost linear in sequence length.</p>
+        </header>
+
+        <!-- Hero: the homepage figure for this thread (js/fig-spikegpt.js). -->
+        <figure class="post-fig reveal">
+            <div class="fig" data-fig="spikegpt" role="img" aria-label="A brain neuron fires a spike, is abstracted into a leaky integrate-and-fire neuron, then five such neurons fire in turn to spell a sentence."></div>
+            <figcaption>From a brain neuron, to a leaky integrate-and-fire model, to neurons that speak in spikes.</figcaption>
+        </figure>
+
+        <section class="post-step reveal" aria-labelledby="s1">
+            <h2 id="s1"><span>01</span>Neurons talk in spikes</h2>
+            <p>A spiking neuron adds its inputs into a membrane potential. When the potential crosses a threshold, the neuron sends one spike and resets to rest. The rest of the time it sends nothing. Its output is a stream of 0s and 1s, and on event-driven hardware, work happens only when a 1 arrives.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="spikegpt-lif" role="img" aria-label="A membrane potential trace climbs with each input, fires a spike at the threshold and resets to rest; below, the output reads as 0s and 1s."></div>
+                <figcaption>Integrate, fire, reset. Each input pushes the potential up; crossing the threshold gives a 1, everything else a 0.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s2">
+            <h2 id="s2"><span>02</span>Tokens stream in one at a time</h2>
+            <p>Self-attention compares each token with every token before it, so its cost grows as O(N²) with sequence length N. SpikeGPT, inspired by the RWKV language model, replaces it with a recurrence: tokens stream in sequentially, a state carries the past forward, and the cost grows as O(N). This matches how spiking networks already process input, step by step.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="spikegpt-stream" role="img" aria-label="Five words enter a spiking block one at a time; a state arrow carries the past forward, a few neurons spike, and each step predicts the next word."></div>
+                <figcaption>Each token updates one recurrent state and fires a sparse set of neurons. Five tokens cost five updates; attention would compare 15 pairs.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s3">
+            <h2 id="s3"><span>03</span>Sparse spikes, fewer operations</h2>
+            <p>A dense network computes a value for every unit at every step. In SpikeGPT, a unit either spikes or stays silent, and hardware built for events can skip the silent ones. On such neuromorphic hardware, the paper reports 20× fewer operations, and the model stays competitive with non-spiking models on the benchmarks tested.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="spikegpt-ops" role="img" aria-label="Left, a dense grid where every unit holds a value each step; right, a spiking grid where a few units fire. The spiking operations bar ends 20 times shorter."></div>
+                <figcaption>Illustration: grays are continuous values, blue dots are spikes. The 20× ratio is the paper's figure for neuromorphic hardware.</figcaption>
+            </figure>
+        </section>
+
+        <dl class="post-stats reveal">
+            <div><dt>parameters, the larger of two variants</dt><dd>216M</dd></div>
+            <div><dt>training tokens</dt><dd>10B</dd></div>
+            <div><dt>fewer operations on neuromorphic hardware</dt><dd>20×</dd></div>
+        </dl>
+
+        <section class="post-close reveal">
+            <p>This is where my focus on efficient architectures began: if a language model can work with binary spikes, how much of the usual computation does it really need? The paper has the method and the results.</p>
+        </section>
+
+        <aside class="post-paper reveal" aria-label="Paper">
+            <p class="post-paper-label">Paper</p>
+            <h2 class="post-paper-title"><a href="https://arxiv.org/abs/2302.13939">SpikeGPT: Generative Pre-Trained Language Model with Spiking Neural Networks</a></h2>
+            <p class="post-paper-authors"><b>Rui-Jie Zhu</b>, Qihang Zhao, Guoqi Li, Jason K. Eshraghian</p>
+            <p class="post-paper-venue">Transactions on Machine Learning Research (TMLR), 2024</p>
+            <p class="post-paper-links"><a class="arrow" href="https://arxiv.org/abs/2302.13939">arXiv</a><a class="arrow" href="https://openreview.net/forum?id=gcf1anBL9e">OpenReview</a><a class="arrow" href="https://github.com/ridgerchu/SpikeGPT">Code</a></p>
+        </aside>
+
+        <nav class="post-nav" aria-label="More research">
+            <a href="/research/mga/">← Small models write the data</a>
+            <a class="arrow" href="/#research">All research</a>
+        </nav>
+    </main>
+
+    <script src="/js/site.js"></script>
+    <script src="/js/fig-spikegpt.js"></script>
+    <script src="/research/spikegpt/figs.js"></script>
+</body>
+</html>

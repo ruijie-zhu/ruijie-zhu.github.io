@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Small models write the data big models learn from · Rui-Jie Zhu</title>
+    <meta charset='UTF-8'>
+    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <meta name='description' content="MGA has a small language model rewrite each document across genres and audiences, synthesizing pre-training data for much larger models.">
+    <meta name='author' content='Rui-Jie Zhu'>
+    <link rel="canonical" href="https://ridgerzhu.com/research/mga/">
+    <!-- IBM Plex from IBM's own npm packages -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+    <link href='/css/carbon.css' rel='stylesheet'/>
+    <link href='/css/post.css' rel='stylesheet'/>
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell">
+        <div class="shell-inner">
+            <a class="shell-name" href="/">Rui-Jie Zhu</a>
+            <nav class="shell-nav" aria-label="Site">
+                <a href="/">Home</a>
+                <a href="/#research" aria-current="true">Research</a>
+                <a href="/#blog">Blog</a>
+                <a href="/publications">Publications</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page post">
+        <nav class="post-crumb" aria-label="Breadcrumb">
+            <a href="/#research">Research</a><span aria-hidden="true">/</span><span aria-current="page">MGA</span>
+        </nav>
+
+        <header class="post-head">
+            <p class="post-kicker">2025 · Pre-training data</p>
+            <h1>Small models write the data big models learn from</h1>
+            <p class="post-lede">Pre-training runs out of good web text, and re-reading the same text helps less each time. MGA has a small model rewrite each document across genres and audiences, then trains much larger models on the result.</p>
+        </header>
+
+        <!-- Hero: reuse the homepage figure for this topic (its module is loaded at the bottom). -->
+        <figure class="post-fig reveal">
+            <div class="fig" data-fig="data" role="img" aria-label="A small model rewrites one raw document into four genre and audience variants, which then train a larger model."></div>
+            <figcaption>A small model reads one document and writes four genre and audience variants; a larger model trains on them.</figcaption>
+        </figure>
+
+        <section class="post-step reveal" aria-labelledby="s1">
+            <h2 id="s1"><span>01</span>Reading it twice is not reading twice as much</h2>
+            <p>Two limits arrive together. There is only so much good web text, and training on the same documents again returns less with every pass. The paper names both: data scarcity, and the performance loss that comes from repeating data too often.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="mga-repeat" role="img" aria-label="Schematic chart: the same document is read four times, and each extra pass adds a shorter bar of gain."></div>
+                <figcaption>Schematic, with no numbers: what each extra pass over the same document adds.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s2">
+            <h2 id="s2"><span>02</span>One document, many readers</h2>
+            <p>MGA rewrites a source document instead of repeating it. Each rewrite fixes a genre and an audience — a textbook for teens, a dialogue for kids — so one document becomes many variants, each with its own framing, and none of them a copy.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="mga-grid" role="img" aria-label="A grid of three genres against three audiences, filling in cell by cell from one source document."></div>
+                <figcaption>Schematic: one document, rewritten once for each genre and audience pair.</figcaption>
+            </figure>
+        </section>
+
+        <section class="post-step reveal" aria-labelledby="s3">
+            <h2 id="s3"><span>03</span>The small model teaches the big one</h2>
+            <p>The model that does the rewriting is small; the models that learn from its output are not. The released MGACorpus holds 770 billion tokens, and in experiments up to 13B parameters, training on it beat both repeating and upsampling the raw data.</p>
+            <figure class="post-fig">
+                <div class="fig" data-fig="mga-scale" role="img" aria-label="A small model fills a corpus block of 770 billion tokens, which then trains a model of up to 13B parameters."></div>
+                <figcaption>The small writer, the 770B-token corpus it produces, and the larger model that trains on it.</figcaption>
+            </figure>
+        </section>
+
+        <dl class="post-stats reveal">
+            <div><dt>tokens in MGACorpus</dt><dd>770B</dd></div>
+            <div><dt>largest model trained</dt><dd>13B</dd></div>
+        </dl>
+
+        <section class="post-close reveal">
+            <p>When the limit is text rather than compute, rewriting what exists is cheaper than finding more. The paper also reports that loss numbers alone can give a misleading picture of what a model can do.</p>
+        </section>
+
+        <aside class="post-paper reveal" aria-label="Paper">
+            <p class="post-paper-label">Paper</p>
+            <h2 class="post-paper-title"><a href="https://arxiv.org/abs/2502.04235">Reformulation for Pretraining Data Augmentation</a></h2>
+            <p class="post-paper-authors">Xintong Hao, <b>Rui-Jie Zhu</b>, Ge Zhang, Ke Shen, Chenggang Li</p>
+            <p class="post-paper-venue">arXiv preprint, 2025</p>
+            <p class="post-paper-links"><a class="arrow" href="https://arxiv.org/abs/2502.04235">arXiv</a><a class="arrow" href="https://huggingface.co/datasets/ByteDance-Seed/mga-fineweb-edu">Dataset</a></p>
+        </aside>
+
+        <nav class="post-nav" aria-label="More research">
+            <a href="/research/matmul-free/">← Matmul-free LM</a>
+            <a class="arrow" href="/research/spikegpt/">SpikeGPT</a>
+        </nav>
+    </main>
+
+    <script src="/js/site.js"></script>
+    <script src="/js/fig-data.js"></script>
+    <script src="/research/mga/figs.js"></script>
+</body>
+</html>

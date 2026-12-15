@@ -1,0 +1,200 @@
+/* Research posts: one readable column, animated figures between short paragraphs, the paper last.
+   Loaded after carbon.css and uses its tokens. Carbon type: h1 heading-06/07, lede fluid-paragraph-01,
+   step h2 heading-04, body body-02 (16/24), labels label-01 (12/16). */
+
+.post {
+  max-width: calc(768px + 2 * var(--gutter));
+  padding-top: 32px;
+}
+
+/* Breadcrumb (Carbon breadcrumb, small) */
+.post-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 48px;
+  color: var(--cds-text-secondary);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.16px;
+}
+.post-crumb span[aria-hidden] { color: var(--cds-text-helper); }
+
+/* Head */
+.post-kicker {
+  margin: 0 0 16px;
+  color: var(--cds-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+.post-head h1 { margin: 0 0 24px; }
+.post-lede {
+  margin: 0 0 48px;
+  color: var(--cds-text-primary);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+}
+@media (min-width: 1056px) {
+  .post-lede { font-size: 28px; line-height: 36px; }
+}
+
+/* Figures */
+.post-fig { margin: 0 0 48px; }
+.post-fig figcaption {
+  margin-top: 8px;
+  color: var(--cds-text-helper);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+
+/* Steps: number + heading, one or two short paragraphs, then the figure */
+.post-step {
+  margin: 0 0 16px;
+  padding-top: 32px;
+  border-top: 1px solid var(--cds-border-subtle);
+}
+.post-step h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+}
+@media (min-width: 1056px) {
+  .post-step h2 { font-size: 32px; font-weight: 400; line-height: 40px; }
+}
+.post-step h2 span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--cds-link-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+.post-step > p,
+.post-close > p {
+  max-width: 640px;
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.post-step > p:last-of-type { margin-bottom: 32px; }
+
+/* Stat row: a few headline numbers, Carbon tiles with a hairline between */
+.post-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0 0 48px;
+  padding: 0;
+  background: var(--cds-border-subtle);
+  border: 1px solid var(--cds-border-subtle);
+}
+.post-stats > div {
+  flex: 1 1 96px;
+  padding: 16px;
+  background: var(--cds-background);
+}
+.post-stats dt {
+  order: 2;
+  color: var(--cds-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+.post-stats dd {
+  margin: 0 0 4px;
+  white-space: nowrap;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 40px;
+}
+.post-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+
+/* Closing paragraph before the paper */
+.post-close {
+  margin: 0 0 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--cds-border-subtle);
+}
+
+/* The paper: a Carbon tile, the destination of the post */
+.post-paper {
+  margin: 0 0 48px;
+  padding: 24px;
+  background: var(--cds-layer-01);
+  border-left: 3px solid var(--cds-link-primary);
+}
+.post-paper-label {
+  margin: 0 0 8px;
+  color: var(--cds-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+.post-paper-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+}
+.post-paper-title a { color: var(--cds-text-primary); }
+.post-paper-title a:hover { color: var(--cds-link-primary); }
+.post-paper-authors,
+.post-paper-venue {
+  margin: 0 0 4px;
+  color: var(--cds-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.16px;
+}
+.post-paper-authors b { color: var(--cds-text-primary); font-weight: 600; }
+.post-paper-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* Previous / next */
+.post-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cds-border-subtle);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.16px;
+}
+
+@media (max-width: 671px) {
+  .post { padding-top: 24px; }
+  .post-crumb { margin-bottom: 32px; }
+  .post-lede { font-size: 20px; line-height: 28px; margin-bottom: 32px; }
+  .post-fig { margin-bottom: 32px; }
+  .post-paper { padding: 16px; }
+  .post-stats > div { padding: 12px; }
+  .post-stats dd { font-size: 28px; line-height: 36px; }
+}
+
+/* Related papers under the main one */
+.post-paper-more {
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--cds-border-subtle);
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.16px;
+}
+.post-paper-more li { margin: 0 0 8px; }
+.post-paper-more li span { color: var(--cds-text-secondary); }

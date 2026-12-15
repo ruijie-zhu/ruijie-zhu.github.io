@@ -1,23 +1,36 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <title>Rui-Jie Zhu | Publications</title>
     <meta charset='UTF-8'>
     <meta content='width=device-width, initial-scale=1' name='viewport'/>
     <meta name='description' content="Rui-Jie Zhu's publications.">
     <meta name='author' content='Rui-Jie Zhu'>
-    <link href='/css/blog.css' rel='stylesheet'/>
+    <!-- IBM Plex from IBM's own npm packages (full glyph set incl. arrows/math; Plex Sans SC for Chinese, split by unicode-range) -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-Regular.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/split/woff2/IBMPlexSans-SemiBold.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/split/woff2/IBMPlexMono-Regular.css">
+    <link href='/css/carbon.css' rel='stylesheet'/>
 </head>
 <body>
-    <div class='nav'>
-        <ul class='wrap'>
-            <li><a href='/'>Home</a></li>
-            <li><a href='/publications'>Publications</a></li>
-        </ul>
-    </div>
-    <div id='blog' class='wrap'>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell">
+        <div class="shell-inner">
+            <a class="shell-name" href="/">Rui-Jie Zhu</a>
+            <nav class="shell-nav" aria-label="Site">
+                <a href="/">Home</a>
+                <a href="/#research">Research</a>
+                <a href="/#blog">Blog</a>
+                <a href="/publications" aria-current="page">Publications</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main" class="page pubs">
 
-        <h2>Publications</h2>
-        <p style="font-size:13px; color:#666;">* denotes equal contribution. Full list on <a href="https://scholar.google.com/citations?user=08ITzJsAAAAJ">Google Scholar</a>.</p>
+        <h1 class="page-title">Publications</h1>
+        <p class="pubs-note">* denotes equal contribution. Full list on <a href="https://scholar.google.com/citations?user=08ITzJsAAAAJ">Google Scholar</a>.</p>
 
         <!-- 2026 -->
         <h3>2026</h3>
@@ -287,6 +300,6 @@
             <a class='label' href='https://openreview.net/forum?id=91Bcj6sgcxt'>[pdf]</a>
         </p>
 
-    </div>
+    </main>
 </body>
 </html>
