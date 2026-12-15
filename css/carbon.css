@@ -363,6 +363,24 @@ h2 {
 }
 .section-link:hover { text-decoration: none; }
 
+/* ---------- Site footer ---------- */
+
+.site-foot {
+  max-width: var(--container);
+  margin: -48px auto 0;
+  padding: 0 var(--gutter) 48px;
+}
+.site-foot p {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--cds-border-subtle);
+  color: var(--cds-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+}
+.site-foot-post { max-width: calc(768px + 2 * var(--gutter)); }
+
 /* ---------- Scroll reveal ---------- */
 
 .js .reveal {
