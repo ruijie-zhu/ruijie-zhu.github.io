@@ -266,32 +266,6 @@ p { margin: 0 0 16px; }
   user-select: all;
 }
 
-.affil {
-  list-style: none;
-  display: grid;
-  gap: 16px;
-  margin: 24px 0 0;
-  padding: 0;
-}
-.affil-org {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
-  letter-spacing: 0.16px;
-}
-.affil-org img { width: 16px; height: 16px; }
-.affil-role {
-  display: block;
-  margin-top: 2px;
-  color: var(--cds-text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.32px;
-}
-
 h1 {
   font-size: 42px;
   font-weight: 300;
